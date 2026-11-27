@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Baixa os prints pendentes de transcrição para uma pasta e lista id/nome/arquivo.
+# Uso: tool/transcricao/pegar [pasta_destino]   (padrão: /tmp/transcricao)
+set -euo pipefail
+WORKER="https://portalpw-cron.duhpicheth.workers.dev"
+TOKEN="$(cat "$HOME/.config/pw/transcricao.token")"
+DEST="${1:-/tmp/transcricao}"
+mkdir -p "$DEST"
+json="$(curl -sf "$WORKER/transcricao/pendentes" -H "x-transcricao-token: $TOKEN")"
+echo "$json" | python3 -c '
+import sys, json
+d=json.load(sys.stdin)
+if not d: sys.stderr.write("(nenhum pendente)\n"); sys.exit(0)
+for j in d:
+    pu=(j.get("print_url") or ""); ext=pu.rsplit(".",1)[-1].lower() if "." in pu else "jpg"
+    if ext not in ("jpg","jpeg","png","webp"): ext="jpg"
+    print("\t".join([j["id"], j.get("nome",""), j.get("link") or "", ext]))
+' | while IFS=$'\t' read -r id nome link ext; do
+    [ -z "${id:-}" ] && continue
+    if [ -n "$link" ]; then
+      curl -sf "$link" -o "$DEST/$id.$ext"
+      echo "$id  $nome  ->  $DEST/$id.$ext"
+    else
+      echo "$id  $nome  (sem imagem)"
+    fi
+  done

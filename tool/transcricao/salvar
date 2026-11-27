@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Grava as transcricoes pela porta do Worker (cria ficha, atualiza o jogador,
+# descarta o print). Uso: tool/transcricao/salvar <arquivo.json>
+# O JSON e uma lista de objetos {id, dados, runas, status, nota?}.
+set -euo pipefail
+WORKER="https://portalpw-cron.duhpicheth.workers.dev"
+TOKEN="$(cat "$HOME/.config/pw/transcricao.token")"
+python3 -c 'import sys,json; [print(json.dumps(x)) for x in json.load(open(sys.argv[1]))]' "$1" \
+| while IFS= read -r item; do
+    id=$(printf '%s' "$item" | python3 -c 'import sys,json;print(json.load(sys.stdin)["id"])')
+    resp=$(printf '%s' "$item" | curl -sf -X POST "$WORKER/transcricao/salvar" \
+      -H "x-transcricao-token: $TOKEN" -H "Content-Type: application/json" --data @- || echo '{"erro":true}')
+    echo "$id: $resp"
+  done

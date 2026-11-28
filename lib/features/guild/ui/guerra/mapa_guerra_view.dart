@@ -201,31 +201,49 @@ class _Paleta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final vm = context.read<MapaGuerraViewModel>();
     final fora = state.mapa.foraDoMapa(state.colocados);
     final grupos = [
       for (final g in state.formacao.grupos)
         if (_idsForaDoGrupo(g, fora).isNotEmpty) g,
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'FORA DO MAPA',
-          style: TextStyle(
-            color: PWColors.apagado,
-            fontSize: 11,
-            letterSpacing: 1.2,
-            fontWeight: FontWeight.w600,
+    // A DragTarget so a token dragged off the map and onto this column is
+    // sent back to the pool, the spec's second way to unplace a piece
+    // besides the ✕. A 1px border (transparent → accent) marks it while a
+    // drag hovers, without shifting the layout.
+    return DragTarget<String>(
+      onAcceptWithDetails: (d) => vm.tirarDoMapa(d.data),
+      builder: (context, cand, rej) => Container(
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: cand.isEmpty ? Colors.transparent : PWColors.accent,
           ),
         ),
-        const SizedBox(height: 8),
-        if (grupos.isEmpty)
-          const Text(
-            'Todos no mapa.',
-            style: TextStyle(color: PWColors.apagado, fontSize: 12),
-          ),
-        for (final g in grupos) _GrupoPaleta(grupo: g, fora: fora, porId: state.porId),
-      ],
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'FORA DO MAPA',
+              style: TextStyle(
+                color: PWColors.apagado,
+                fontSize: 11,
+                letterSpacing: 1.2,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            if (grupos.isEmpty)
+              const Text(
+                'Todos no mapa.',
+                style: TextStyle(color: PWColors.apagado, fontSize: 12),
+              ),
+            for (final g in grupos)
+              _GrupoPaleta(grupo: g, fora: fora, porId: state.porId),
+          ],
+        ),
+      ),
     );
   }
 
@@ -399,6 +417,7 @@ class _CaixaMapaState extends State<_CaixaMapa> {
                           ),
                           mostrarRemover: state.modo == ModoMapa.mover,
                           onRemover: () => vm.tirarDoMapa(p.jogadorId),
+                          arrastavel: state.modo == ModoMapa.mover,
                         ),
                       ),
                   // The seta-mode gesture layer sits above everything: a pan
@@ -441,12 +460,18 @@ class _PecaArrastavel extends StatelessWidget {
     required this.cor,
     this.mostrarRemover = false,
     this.onRemover,
+    this.arrastavel = true,
   });
 
   final Jogador jogador;
   final Color cor;
   final bool mostrarRemover;
   final VoidCallback? onRemover;
+
+  /// False in Seta mode for the on-map tokens: a non-draggable token lets the
+  /// arrow-drawing gesture layer win a pointer-down that starts on a piece,
+  /// instead of the token's own `Draggable` stealing it and moving the piece.
+  final bool arrastavel;
 
   @override
   Widget build(BuildContext context) {
@@ -479,6 +504,7 @@ class _PecaArrastavel extends StatelessWidget {
             ],
           )
         : peca;
+    if (!arrastavel) return child;
     return MouseRegion(
       cursor: SystemMouseCursors.grab,
       child: Draggable<String>(

@@ -28,11 +28,11 @@ class PecaMapa extends StatelessWidget {
             color: PWColors.surface,
             borderRadius: BorderRadius.circular(9),
             border: Border.all(color: cor, width: 2),
-            boxShadow: const [
+            boxShadow: [
               BoxShadow(
-                color: Colors.black54,
+                color: PWColors.sombra.withValues(alpha: 0.54),
                 blurRadius: 4,
-                offset: Offset(0, 1),
+                offset: const Offset(0, 1),
               ),
             ],
           ),
@@ -47,11 +47,15 @@ class PecaMapa extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             color: PWColors.papel,
             fontSize: 10,
             shadows: [
-              Shadow(color: Colors.black, blurRadius: 2, offset: Offset(0, 1)),
+              Shadow(
+                color: PWColors.sombra,
+                blurRadius: 2,
+                offset: const Offset(0, 1),
+              ),
             ],
           ),
         ),

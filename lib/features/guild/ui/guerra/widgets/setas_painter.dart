@@ -63,7 +63,7 @@ class SetasPainter extends CustomPainter {
       final tp = TextPainter(
         text: TextSpan(
           text: rotulo,
-          style: const TextStyle(color: Colors.white, fontSize: 11),
+          style: const TextStyle(color: PWColors.papel, fontSize: 11),
         ),
         textDirection: TextDirection.ltr,
       )..layout();

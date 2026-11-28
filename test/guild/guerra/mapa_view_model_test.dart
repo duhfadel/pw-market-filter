@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -60,6 +61,20 @@ class _FakeMapaRepository implements MapaRepository {
   }
 }
 
+class _LentoMapaRepository implements MapaRepository {
+  _LentoMapaRepository(this._mapa);
+  final MapaGuerra _mapa;
+  final _completar = Completer<Result<String?>>();
+
+  void concluir(String? email) => _completar.complete(Success(email));
+
+  @override
+  Future<Result<MapaCarregado>> carregar() async => Success(MapaCarregado(_mapa));
+
+  @override
+  Future<Result<String?>> salvar(MapaGuerra m) => _completar.future;
+}
+
 Jogador _j(String id) => Jogador(id: id, nome: 'Jogador $id', status: 'transcrito');
 
 FormacaoGuerra _formacaoCom(String grupoCor, List<String> ids) => FormacaoGuerra(
@@ -112,6 +127,24 @@ void main() {
       await vm.salvar();
       expect(fakeMapa.salvo!.pecas.map((p) => p.jogadorId), ['a']);
       expect((vm.state as MapaPronto).mapa.pecas.map((p) => p.jogadorId), ['a']);
+    });
+
+    test('salvar keeps an edit made while the save is in flight', () async {
+      final lento = _LentoMapaRepository(MapaGuerra().comPeca('a', 0.1, 0.1));
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        lento,
+      );
+      await vm.carregar();
+      final futuro = vm.salvar();
+      // The user drags 'a' while the network call is still pending.
+      vm.moverPeca('a', 0.9, 0.9);
+      lento.concluir('quemsalvou@guilda.com');
+      await futuro;
+      // The in-flight edit survives — not reverted to the pre-save snapshot.
+      expect((vm.state as MapaPronto).mapa.pecas.single.x, 0.9);
+      expect((vm.state as MapaPronto).salvoPorEmail, 'quemsalvou@guilda.com');
     });
 
     test('trocarModo flips the edit mode', () async {

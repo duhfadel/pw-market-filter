@@ -26,6 +26,11 @@ abstract final class PWColors {
   static const apagado = Color(0xFF9A93B8);
   static const papel = Color(0xFFF0E6F2);
 
+  /// Pure black, for drop-shadows and the legibility halo behind text drawn
+  /// over imagery (the war map's tokens and arrow labels). Not a surface — it
+  /// is only ever used through `withValues(alpha:)`.
+  static const sombra = Color(0xFF000000);
+
   /// Structure — links, focus — and **one of the two class accents**.
   static const violeta = Color(0xFF785ADC);
 

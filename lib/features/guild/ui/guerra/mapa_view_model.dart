@@ -74,11 +74,18 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
     emit(s.copyWith(salvando: true));
     final podado = s.mapa.podado(s.colocados);
     final r = await _mapaRepo.salvar(podado);
+    // Read the *current* state after the await, not the snapshot captured
+    // before it — a drag made while the save was in flight has already
+    // emitted a newer state, and rebuilding from `s` would silently revert
+    // it. The audit is stamped onto whatever is live now; its own positions
+    // are pruned the same way the payload was.
+    final atual = state;
+    if (atual is! MapaPronto) return;
     final ok = r.fold((_) => true, (_) => false);
-    final email = r.fold((e) => e, (_) => s.salvoPorEmail);
+    final email = r.fold((e) => e, (_) => atual.salvoPorEmail);
     emit(
-      s.copyWith(
-        mapa: podado,
+      atual.copyWith(
+        mapa: atual.mapa.podado(atual.colocados),
         salvando: false,
         salvoEm: ok ? DateTime.now().toUtc() : null,
         salvoPorEmail: email,

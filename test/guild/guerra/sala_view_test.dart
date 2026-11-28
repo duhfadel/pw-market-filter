@@ -68,12 +68,19 @@ Jogador _jogador(String id, String nome, {String? classe, int? nivelAtaque}) =>
 /// Registers a fresh [SalaGuerrasViewModel] factory for the fakes given —
 /// `SalaGuerrasView` reads it straight out of `getIt`, exactly as
 /// `injection.dart`'s own registration does in production.
+SalaGuerrasViewModel? _vmSala;
+
 void _registrar(
   FormacaoRepository formacaoRepo,
-  JogadoresRepository jogadoresRepo,
-) {
+  JogadoresRepository jogadoresRepo, {
+  Duration? debounce,
+}) {
   getIt.registerFactory<SalaGuerrasViewModel>(
-    () => SalaGuerrasViewModel(formacaoRepo, jogadoresRepo),
+    () => _vmSala = SalaGuerrasViewModel(
+      formacaoRepo,
+      jogadoresRepo,
+      debounce: debounce,
+    ),
   );
 }
 
@@ -83,6 +90,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   tearDown(() {
+    _vmSala = null;
     if (getIt.isRegistered<SalaGuerrasViewModel>()) {
       getIt.unregister<SalaGuerrasViewModel>();
     }
@@ -356,29 +364,32 @@ void main() {
     expect(find.text('Pt D1'), findsNothing);
   });
 
-  testWidgets('a failed save shows the typed error on a snackbar', (
+  testWidgets('a failed auto-save shows a tappable erro status', (
     tester,
   ) async {
     _registrar(
       _FakeFormacaoRepository(formacaoComUmMembro(), falhaAoSalvar: true),
       _FakeJogadoresRepository(jogadores()),
+      debounce: const Duration(milliseconds: 10),
     );
 
     await tester.pumpWidget(const MaterialApp(home: SalaGuerrasView()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Salvar formação'));
+    _vmSala!.novaPt(); // a change triggers the debounced auto-save
+    await tester.pump(const Duration(milliseconds: 30));
     await tester.pumpAndSettle();
 
-    expect(find.text('Não deu para salvar.'), findsOneWidget);
+    expect(find.text('erro ao salvar — toque para repetir'), findsOneWidget);
   });
 
-  testWidgets('a successful save updates the "last saved" label', (
+  testWidgets('a successful auto-save updates the "last saved" label', (
     tester,
   ) async {
     _registrar(
       _FakeFormacaoRepository(formacaoComUmMembro()),
       _FakeJogadoresRepository(jogadores()),
+      debounce: const Duration(milliseconds: 10),
     );
 
     await tester.pumpWidget(const MaterialApp(home: SalaGuerrasView()));
@@ -386,7 +397,8 @@ void main() {
 
     expect(find.text('ainda não salvo'), findsOneWidget);
 
-    await tester.tap(find.text('Salvar formação'));
+    _vmSala!.novaPt();
+    await tester.pump(const Duration(milliseconds: 30));
     await tester.pumpAndSettle();
 
     expect(find.text('salvo agora'), findsOneWidget);

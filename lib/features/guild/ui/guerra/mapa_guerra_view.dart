@@ -8,6 +8,7 @@ import '../../domain/guerra/grupo_guerra.dart';
 import '../../domain/guerra/mapa_guerra.dart';
 import '../../domain/jogador.dart';
 import 'anotacao_icones.dart';
+import 'auto_salvar.dart';
 import 'mapa_estado.dart';
 import 'mapa_view_model.dart';
 import 'rotulos_guerra.dart';
@@ -198,32 +199,7 @@ class _BarraTopo extends StatelessWidget {
           ),
         ],
       ),
-      Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 12,
-        children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 240),
-            child: Text(
-              rotuloSalvo(state.salvoEm, state.salvoPorEmail),
-              overflow: TextOverflow.ellipsis,
-              maxLines: 1,
-              style: const TextStyle(color: PWColors.apagado, fontSize: 12),
-            ),
-          ),
-          FilledButton.icon(
-            onPressed: state.salvando ? null : vm.salvar,
-            icon: state.salvando
-                ? const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
-                : const Icon(Icons.save_outlined, size: 18),
-            label: const Text('Salvar'),
-          ),
-        ],
-      ),
+      _StatusSalvamento(state: state, vm: vm),
     ],
   );
 
@@ -331,6 +307,56 @@ Future<String?> _pedirTexto(
       ],
     ),
   );
+}
+
+/// The autosave status, replacing the old Salvar button — the board saves
+/// itself a beat after each change. "salvando…" while a write is pending or in
+/// flight, "salvo há N" when idle, and a tappable "erro ao salvar" that forces
+/// a retry. Honest about failure so nobody trusts a plan the server never got.
+class _StatusSalvamento extends StatelessWidget {
+  const _StatusSalvamento({required this.state, required this.vm});
+
+  final MapaPronto state;
+  final MapaGuerraViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
+    final erro = state.sincronizacao == Sincronizacao.erro;
+    final salvando = state.sincronizacao == Sincronizacao.salvando;
+    final linha = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 260),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (salvando) ...[
+            const SizedBox(
+              width: 12,
+              height: 12,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+            const SizedBox(width: 8),
+          ],
+          Flexible(
+            child: Text(
+              rotuloSalvo(state.salvoEm, state.salvoPorEmail, state.sincronizacao),
+              overflow: TextOverflow.ellipsis,
+              maxLines: 1,
+              style: TextStyle(
+                color: erro ? PWColors.danger : PWColors.apagado,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (!erro) return linha;
+    return InkWell(
+      onTap: vm.salvar,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(padding: const EdgeInsets.all(4), child: linha),
+    );
+  }
 }
 
 /// The "Fora do mapa" pool: placed players with no position yet, grouped by

@@ -8,6 +8,7 @@ import 'package:pw_market_filter/features/guild/domain/guerra/formacao_guerra.da
 import 'package:pw_market_filter/features/guild/domain/guerra/grupo_guerra.dart';
 import 'package:pw_market_filter/features/guild/domain/guerra/membro_guerra.dart';
 import 'package:pw_market_filter/features/guild/domain/jogador.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/auto_salvar.dart';
 import 'package:pw_market_filter/features/guild/ui/guerra/sala_estado.dart';
 import 'package:pw_market_filter/features/guild/ui/guerra/sala_view_model.dart';
 
@@ -284,30 +285,55 @@ void main() {
       },
     );
 
-    test(
-      'on failure the error is surfaced on falhasSalvar, never swallowed',
-      () async {
-        final vm = SalaGuerrasViewModel(
-          _FakeFormacaoRepository(_formacaoComUmGrupo(), falhaAoSalvar: true),
-          _FakeJogadoresRepository(const []),
-        );
-        await vm.carregar();
+    test('on failure the save status goes to erro, board untouched', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComUmGrupo(), falhaAoSalvar: true),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
 
-        final falhas = <GuildFailure>[];
-        final sub = vm.falhasSalvar.listen(falhas.add);
+      await vm.salvar();
 
-        await vm.salvar();
-        // let the broadcast stream's listener fire.
-        await Future<void>.delayed(Duration.zero);
+      final s = vm.state as SalaPronta;
+      expect(s.sincronizacao, Sincronizacao.erro);
+      // The failed save stamped no audit — still correct on screen, unsaved.
+      expect(s.salvoEm, isNull);
+    });
 
-        expect(falhas, hasLength(1));
-        expect(falhas.single.erro, GuildErro.salvar);
-        // state is untouched by the failed save — still correct, just unsaved.
-        expect((vm.state as SalaPronta).salvoEm, isNull);
+    test('a change auto-saves after the debounce', () async {
+      final repo = _FakeFormacaoRepository(_formacaoComUmGrupo());
+      final vm = SalaGuerrasViewModel(
+        repo,
+        _FakeJogadoresRepository(const []),
+        debounce: const Duration(milliseconds: 10),
+      );
+      await vm.carregar();
+      expect((vm.state as SalaPronta).sincronizacao, Sincronizacao.ocioso);
 
-        await sub.cancel();
-      },
-    );
+      vm.novaPt(); // a real formation change
+      expect((vm.state as SalaPronta).sincronizacao, Sincronizacao.salvando);
+
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(repo.salva, isNotNull);
+      expect((vm.state as SalaPronta).sincronizacao, Sincronizacao.ocioso);
+      await vm.close();
+    });
+
+    test('switching tab or filter does not auto-save', () async {
+      final repo = _FakeFormacaoRepository(_formacaoComDuasAbas());
+      final vm = SalaGuerrasViewModel(
+        repo,
+        _FakeJogadoresRepository(const []),
+        debounce: const Duration(milliseconds: 10),
+      );
+      await vm.carregar();
+      vm.trocarAba('Reserva');
+      vm.setFiltro(classe: 'Mago');
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      // View-only changes keep the same formation instance — nothing written.
+      expect(repo.salva, isNull);
+      await vm.close();
+    });
   });
 
   group('abas', () {

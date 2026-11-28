@@ -2,45 +2,50 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../../../core/result/result.dart';
 import '../../../../core/theme/pw_colors.dart';
 import '../../data/formacao_repository.dart';
 import '../../data/jogadores_repository.dart';
 import '../../domain/guerra/formacao_guerra.dart';
 import '../../domain/guerra/grupo_guerra.dart';
+import 'auto_salvar.dart';
 import 'sala_estado.dart';
 
 /// The war room's view model: loads the board together with the roster it
 /// is pruned against, keeps every mutation as a model-level rebuild (never
 /// a mutation in place — `FormacaoGuerra` and `GrupoGuerra` are both
-/// immutable), and saves on demand.
+/// immutable), and **saves itself** a beat after each change (see
+/// [AutoSalvar]).
 ///
-/// A failed save never lands in [state] — [state] says what the board looks
-/// like, and a save that failed to persist does not change what is on
-/// screen, only whether it has reached the server. That goes out on
-/// [falhasSalvar] instead, a one-shot channel the view listens to for a
-/// snackbar, so a lost save is never swallowed quietly.
+/// A failed save is surfaced, never swallowed: [SalaPronta.sincronizacao]
+/// goes to [Sincronizacao.erro] and the status line says so and offers a
+/// retry. The board on screen is still correct; it simply has not reached
+/// the server yet.
 class SalaGuerrasViewModel extends Cubit<SalaEstado> {
-  SalaGuerrasViewModel(this._formacaoRepo, this._jogadoresRepo)
-    : super(const SalaCarregando());
+  SalaGuerrasViewModel(
+    this._formacaoRepo,
+    this._jogadoresRepo, {
+    Duration? debounce,
+  }) : super(const SalaCarregando()) {
+    _auto = AutoSalvar(
+      salvar: _persistir,
+      aoMudarStatus: _emitirSinc,
+      espera: debounce ?? const Duration(milliseconds: 1500),
+    );
+  }
 
   final FormacaoRepository _formacaoRepo;
   final JogadoresRepository _jogadoresRepo;
+
+  late final AutoSalvar _auto;
 
   /// The sentinel [SalaPronta.abaAtiva] holds for "every tab at once" —
   /// never a real tab name, since a staff member names tabs freely and
   /// this has to stay distinguishable from any of them.
   static const todas = '__todas__';
 
-  final _falhasSalvar = StreamController<GuildFailure>.broadcast();
-
-  /// Save failures only — a signal for a snackbar, not a replacement for
-  /// [state]. Nothing else is published on it.
-  Stream<GuildFailure> get falhasSalvar => _falhasSalvar.stream;
-
   @override
   Future<void> close() {
-    unawaited(_falhasSalvar.close());
+    _auto.dispose();
     return super.close();
   }
 
@@ -197,30 +202,46 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
   /// afterwards.
   static final _coresPadrao = PWColors.gradeHexes.sublist(1, 6);
 
-  /// Persists the board as it stands. On success, [state] is re-emitted
-  /// with [SalaPronta.salvoEm] set to now and [SalaPronta.salvoPorEmail]
-  /// set to whoever just saved; on failure the typed error goes out on
-  /// [falhasSalvar] and [state] is left exactly as it was — the board on
-  /// screen is still correct, it simply has not reached the server yet.
+  /// Manual save — the status line's "try again" after an error. The auto
+  /// saver calls [_persistir] directly on its own debounce.
   Future<void> salvar() async {
+    _emitirSinc(Sincronizacao.salvando);
+    final ok = await _persistir();
+    _emitirSinc(ok ? Sincronizacao.ocioso : Sincronizacao.erro);
+  }
+
+  /// Writes the board and, on success, stamps the audit onto the *live*
+  /// state — an edit made during the round-trip is kept, never reverted.
+  Future<bool> _persistir() async {
     final s = state;
-    if (s is! SalaPronta) return;
+    if (s is! SalaPronta) return false;
     final r = await _formacaoRepo.salvar(s.formacao);
-    r.fold(
-      (email) => emit(
+    final atual = state;
+    if (atual is! SalaPronta) return r.fold((_) => true, (_) => false);
+    final ok = r.fold((_) => true, (_) => false);
+    if (ok) {
+      final email = r.fold((e) => e, (_) => atual.salvoPorEmail);
+      emit(
         SalaPronta(
-          s.formacao,
-          s.jogadores,
+          atual.formacao,
+          atual.jogadores,
           salvoEm: DateTime.now(),
           salvoPorEmail: email,
-          abaAtiva: s.abaAtiva,
-          classe: s.classe,
-          atkMin: s.atkMin,
-          defMin: s.defMin,
+          abaAtiva: atual.abaAtiva,
+          classe: atual.classe,
+          atkMin: atual.atkMin,
+          defMin: atual.defMin,
+          sincronizacao: atual.sincronizacao,
         ),
-      ),
-      (falha) => _falhasSalvar.add(falha as GuildFailure),
-    );
+      );
+    }
+    return ok;
+  }
+
+  void _emitirSinc(Sincronizacao sinc) {
+    final s = state;
+    if (s is! SalaPronta) return;
+    emit(_pronta(s, sincronizacao: sinc));
   }
 
   void _atualizarFormacao(FormacaoGuerra Function(FormacaoGuerra) mudar) =>
@@ -250,7 +271,13 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
   void _comEstado(SalaPronta Function(SalaPronta) mudar) {
     final s = state;
     if (s is! SalaPronta) return;
-    emit(mudar(s));
+    final novo = mudar(s);
+    emit(novo);
+    // Only a real formation change is persisted — switching the active tab
+    // or the drawer filter rebuilds the state with the *same* formation
+    // instance, so identity tells the two apart and the filter never
+    // triggers a redundant write.
+    if (!identical(novo.formacao, s.formacao)) _auto.agendar();
   }
 
   /// Rebuilds a [SalaPronta] from an existing one, carrying over every
@@ -270,6 +297,7 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
     bool definirAtkMin = false,
     int? defMin,
     bool definirDefMin = false,
+    Sincronizacao? sincronizacao,
   }) => SalaPronta(
     formacao ?? s.formacao,
     s.jogadores,
@@ -279,5 +307,6 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
     classe: definirClasse ? classe : s.classe,
     atkMin: definirAtkMin ? atkMin : s.atkMin,
     defMin: definirDefMin ? defMin : s.defMin,
+    sincronizacao: sincronizacao ?? s.sincronizacao,
   );
 }

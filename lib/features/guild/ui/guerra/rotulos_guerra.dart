@@ -1,11 +1,18 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/theme/pw_colors.dart';
+import 'auto_salvar.dart';
 
 /// "salvo há N min · email" — the audit line shared by the Sala and the Mapa,
 /// both of which show who saved the one shared row and when. A second copy of
 /// this body is how the two screens would drift the day only one is edited.
-String rotuloSalvo(DateTime? salvoEm, String? salvoPorEmail) {
+String rotuloSalvo(
+  DateTime? salvoEm,
+  String? salvoPorEmail, [
+  Sincronizacao sinc = Sincronizacao.ocioso,
+]) {
+  if (sinc == Sincronizacao.salvando) return 'salvando…';
+  if (sinc == Sincronizacao.erro) return 'erro ao salvar — toque para repetir';
   if (salvoEm == null) return 'ainda não salvo';
   final diff = DateTime.now().difference(salvoEm);
   final quando = diff.inMinutes < 1

@@ -288,19 +288,46 @@ class _SeletorAba extends StatelessWidget {
   final ValueChanged<String> onEscolher;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 28,
-    height: 28,
-    child: PopupMenuButton<String>(
+  Widget build(BuildContext context) => PopupMenuButton<String>(
       key: ValueKey('mover_aba_$grupoIndex'),
       tooltip: 'Mover para aba',
       padding: EdgeInsets.zero,
-      icon: const Icon(
-        Icons.drive_file_move_outlined,
-        size: 16,
-        color: PWColors.apagado,
-      ),
       onSelected: onEscolher,
+      // A labelled pill instead of a bare icon — the move-to-tab control was
+      // a 16px mute icon nobody found. It names the tab the pt is on and
+      // reads as tappable.
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(color: PWColors.filete),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.drive_file_move_outlined,
+              size: 14,
+              color: PWColors.apagado,
+            ),
+            const SizedBox(width: 4),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 88),
+              child: Text(
+                abaAtual,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+                style: const TextStyle(color: PWColors.apagado, fontSize: 12),
+              ),
+            ),
+            const Icon(
+              Icons.arrow_drop_down,
+              size: 16,
+              color: PWColors.apagado,
+            ),
+          ],
+        ),
+      ),
       itemBuilder: (context) => [
         for (final aba in abasEfetivas)
           PopupMenuItem<String>(
@@ -315,8 +342,7 @@ class _SeletorAba extends StatelessWidget {
             ),
           ),
       ],
-    ),
-  );
+    );
 }
 
 /// The rename dialog — a plain [AlertDialog] with one [TextField], the

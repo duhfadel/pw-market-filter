@@ -1,4 +1,5 @@
 import '../../domain/guerra/formacao_guerra.dart';
+import 'auto_salvar.dart';
 import '../../domain/guerra/mapa_guerra.dart';
 import '../../domain/jogador.dart';
 
@@ -27,7 +28,7 @@ class MapaPronto extends MapaEstado {
     this.salvoEm,
     this.salvoPorEmail,
     this.modo = ModoMapa.mover,
-    this.salvando = false,
+    this.sincronizacao = Sincronizacao.ocioso,
     this.podeDesfazer = false,
   });
 
@@ -37,7 +38,7 @@ class MapaPronto extends MapaEstado {
   final DateTime? salvoEm;
   final String? salvoPorEmail;
   final ModoMapa modo;
-  final bool salvando;
+  final Sincronizacao sincronizacao;
 
   /// Whether the undo stack has anything to pop — the Desfazer button's
   /// enabled state. The stack itself lives in the view model (transient, not
@@ -66,7 +67,7 @@ class MapaPronto extends MapaEstado {
     DateTime? salvoEm,
     String? salvoPorEmail,
     ModoMapa? modo,
-    bool? salvando,
+    Sincronizacao? sincronizacao,
     bool? podeDesfazer,
   }) => MapaPronto(
     formacao: formacao,
@@ -75,7 +76,7 @@ class MapaPronto extends MapaEstado {
     salvoEm: salvoEm ?? this.salvoEm,
     salvoPorEmail: salvoPorEmail ?? this.salvoPorEmail,
     modo: modo ?? this.modo,
-    salvando: salvando ?? this.salvando,
+    sincronizacao: sincronizacao ?? this.sincronizacao,
     podeDesfazer: podeDesfazer ?? this.podeDesfazer,
   );
 }

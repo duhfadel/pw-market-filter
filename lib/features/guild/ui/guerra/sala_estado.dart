@@ -1,4 +1,5 @@
 import '../../domain/guerra/formacao_guerra.dart';
+import 'auto_salvar.dart';
 import '../../domain/guerra/grupo_guerra.dart';
 import '../../domain/jogador.dart';
 import 'filtro_disponiveis.dart';
@@ -40,6 +41,7 @@ class SalaPronta extends SalaEstado {
     this.classe,
     this.atkMin,
     this.defMin,
+    this.sincronizacao = Sincronizacao.ocioso,
   }) : abaAtiva = abaAtiva ?? formacao.abasEfetivas.first;
 
   final FormacaoGuerra formacao;
@@ -50,6 +52,7 @@ class SalaPronta extends SalaEstado {
   final String? classe;
   final int? atkMin;
   final int? defMin;
+  final Sincronizacao sincronizacao;
 
   /// Transcribed roster ids not yet placed in any group — the pool a staff
   /// member still has to drag from. Global across every tab, same as

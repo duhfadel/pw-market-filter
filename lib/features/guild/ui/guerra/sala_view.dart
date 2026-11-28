@@ -1,18 +1,16 @@
-import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
-import '../../../../core/result/result.dart';
 import '../../../../core/theme/pw_colors.dart';
 import '../../../../core/theme/pw_theme.dart';
 import '../../../../core/widgets/game_icon.dart';
 import '../../../../market/ocupacoes.dart';
 import '../../domain/guerra/formacao_guerra.dart';
 import '../../domain/jogador.dart';
-import '../mensagens.dart';
+import 'auto_salvar.dart';
 import 'rotulos_guerra.dart';
 import 'sala_estado.dart';
 import 'sala_view_model.dart';
@@ -68,26 +66,9 @@ class _Tela extends StatefulWidget {
 class _TelaState extends State<_Tela> {
   final _buscaController = TextEditingController();
   String _busca = '';
-  StreamSubscription<GuildFailure>? _sub;
-
-  @override
-  void initState() {
-    super.initState();
-    // Listened to here, once, rather than re-subscribed on every rebuild —
-    // `falhasSalvar` is a one-shot channel the view model never replays, so
-    // a subscription created inside `build` would miss whatever fired
-    // between two builds.
-    _sub = context.read<SalaGuerrasViewModel>().falhasSalvar.listen((falha) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(mensagemDoGuildErro(falha.erro))));
-    });
-  }
 
   @override
   void dispose() {
-    unawaited(_sub?.cancel());
     _buscaController.dispose();
     super.dispose();
   }
@@ -154,31 +135,44 @@ class _BarraSalvar extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.read<SalaGuerrasViewModel>();
     final pronta = state is SalaPronta ? state as SalaPronta : null;
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      alignment: WrapAlignment.spaceBetween,
-      spacing: 12,
-      runSpacing: 8,
+    final sinc = pronta?.sincronizacao ?? Sincronizacao.ocioso;
+    final erro = sinc == Sincronizacao.erro;
+    final salvando = sinc == Sincronizacao.salvando;
+    // The board saves itself a beat after each change; this line is the only
+    // feedback — "salvando…", "salvo há N", or a tappable "erro ao salvar".
+    final linha = Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        // Bounded so a long institutional email ellipsizes instead of
-        // pushing the save button off a narrow screen — a `Wrap` gives each
-        // child its own intrinsic width, which for a bare `Text` is however
-        // long the string is.
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 240),
+        if (salvando) ...[
+          const SizedBox(
+            width: 12,
+            height: 12,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          const SizedBox(width: 8),
+        ],
+        Flexible(
           child: Text(
-            rotuloSalvo(pronta?.salvoEm, pronta?.salvoPorEmail),
+            rotuloSalvo(pronta?.salvoEm, pronta?.salvoPorEmail, sinc),
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
-            style: const TextStyle(color: PWColors.apagado, fontSize: 12),
+            style: TextStyle(
+              color: erro ? PWColors.danger : PWColors.apagado,
+              fontSize: 12,
+            ),
           ),
         ),
-        FilledButton.icon(
-          onPressed: pronta == null ? null : vm.salvar,
-          icon: const Icon(Icons.save_outlined, size: 18),
-          label: const Text('Salvar formação'),
-        ),
       ],
+    );
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: erro
+          ? InkWell(
+              onTap: pronta == null ? null : vm.salvar,
+              borderRadius: BorderRadius.circular(6),
+              child: Padding(padding: const EdgeInsets.all(4), child: linha),
+            )
+          : linha,
     );
   }
 }

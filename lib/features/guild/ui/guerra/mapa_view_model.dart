@@ -4,6 +4,7 @@ import '../../data/formacao_repository.dart';
 import '../../data/jogadores_repository.dart';
 import '../../data/mapa_repository.dart';
 import '../../domain/guerra/mapa_guerra.dart';
+import 'auto_salvar.dart';
 import 'mapa_estado.dart';
 
 /// Joins the formation (who / pt-colour), the roster (id → name/class) and the
@@ -11,8 +12,20 @@ import 'mapa_estado.dart';
 /// formation and roster are read-only here — the Sala owns them; this screen
 /// only moves pieces and draws arrows.
 class MapaGuerraViewModel extends Cubit<MapaEstado> {
-  MapaGuerraViewModel(this._formacaoRepo, this._jogadoresRepo, this._mapaRepo)
-    : super(const MapaCarregando());
+  MapaGuerraViewModel(
+    this._formacaoRepo,
+    this._jogadoresRepo,
+    this._mapaRepo, {
+    Duration? debounce,
+  }) : super(const MapaCarregando()) {
+    _auto = AutoSalvar(
+      salvar: _persistir,
+      aoMudarStatus: _emitirSinc,
+      espera: debounce ?? const Duration(milliseconds: 1500),
+    );
+  }
+
+  late final AutoSalvar _auto;
 
   final FormacaoRepository _formacaoRepo;
   final JogadoresRepository _jogadoresRepo;
@@ -69,6 +82,7 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
     if (s is! MapaPronto || _historico.isEmpty) return;
     final anterior = _historico.removeLast();
     emit(s.copyWith(mapa: anterior, podeDesfazer: _historico.isNotEmpty));
+    _auto.agendar();
   }
 
   /// Clears every arrow, keeping the pieces. Undoable.
@@ -121,33 +135,48 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
     emit(s.copyWith(modo: modo));
   }
 
-  /// Persists the map. The departed players are pruned first — the formation
-  /// here knows who is still placed — so a stale position never lingers in
-  /// the row. A failed save keeps the previous audit (the `?? this.salvoEm`
-  /// in [MapaPronto.copyWith] is what makes `salvoEm: null` mean "unchanged").
+  /// Manual save — the status line's "try again" after an error. The auto
+  /// saver (see [AutoSalvar]) calls [_persistir] directly on its own debounce.
   Future<void> salvar() async {
+    _emitirSinc(Sincronizacao.salvando);
+    final ok = await _persistir();
+    _emitirSinc(ok ? Sincronizacao.ocioso : Sincronizacao.erro);
+  }
+
+  /// Writes the board and, on success, stamps the audit onto the *live* state
+  /// — an edit made during the round-trip is kept, never reverted (the stale
+  /// positions are pruned the same way the payload was).
+  Future<bool> _persistir() async {
     final s = state;
-    if (s is! MapaPronto) return;
-    emit(s.copyWith(salvando: true));
+    if (s is! MapaPronto) return false;
     final podado = s.mapa.podado(s.colocados);
     final r = await _mapaRepo.salvar(podado);
-    // Read the *current* state after the await, not the snapshot captured
-    // before it — a drag made while the save was in flight has already
-    // emitted a newer state, and rebuilding from `s` would silently revert
-    // it. The audit is stamped onto whatever is live now; its own positions
-    // are pruned the same way the payload was.
     final atual = state;
-    if (atual is! MapaPronto) return;
+    if (atual is! MapaPronto) return r.fold((_) => true, (_) => false);
     final ok = r.fold((_) => true, (_) => false);
-    final email = r.fold((e) => e, (_) => atual.salvoPorEmail);
-    emit(
-      atual.copyWith(
-        mapa: atual.mapa.podado(atual.colocados),
-        salvando: false,
-        salvoEm: ok ? DateTime.now().toUtc() : null,
-        salvoPorEmail: email,
-      ),
-    );
+    if (ok) {
+      final email = r.fold((e) => e, (_) => atual.salvoPorEmail);
+      emit(
+        atual.copyWith(
+          mapa: atual.mapa.podado(atual.colocados),
+          salvoEm: DateTime.now().toUtc(),
+          salvoPorEmail: email,
+        ),
+      );
+    }
+    return ok;
+  }
+
+  void _emitirSinc(Sincronizacao sinc) {
+    final s = state;
+    if (s is! MapaPronto) return;
+    emit(s.copyWith(sincronizacao: sinc));
+  }
+
+  @override
+  Future<void> close() {
+    _auto.dispose();
+    return super.close();
   }
 
   void _mudarMapa(MapaGuerra Function(MapaGuerra) mudar) {
@@ -156,5 +185,6 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
     _historico.add(s.mapa);
     if (_historico.length > _maxHistorico) _historico.removeAt(0);
     emit(s.copyWith(mapa: mudar(s.mapa), podeDesfazer: true));
+    _auto.agendar();
   }
 }

@@ -11,6 +11,7 @@ import 'package:pw_market_filter/features/guild/domain/guerra/grupo_guerra.dart'
 import 'package:pw_market_filter/features/guild/domain/guerra/mapa_guerra.dart';
 import 'package:pw_market_filter/features/guild/domain/guerra/membro_guerra.dart';
 import 'package:pw_market_filter/features/guild/domain/jogador.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/auto_salvar.dart';
 import 'package:pw_market_filter/features/guild/ui/guerra/mapa_estado.dart';
 import 'package:pw_market_filter/features/guild/ui/guerra/mapa_view_model.dart';
 
@@ -269,6 +270,27 @@ void main() {
       vm.resetar();
       expect((vm.state as MapaPronto).mapa.anotacoes, isEmpty);
       expect((vm.state as MapaPronto).mapa.vazio, isTrue);
+    });
+
+    test('a change auto-saves after the debounce', () async {
+      final fakeMapa = _FakeMapaRepository(const MapaGuerra());
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        fakeMapa,
+        debounce: const Duration(milliseconds: 10),
+      );
+      await vm.carregar();
+      expect((vm.state as MapaPronto).sincronizacao, Sincronizacao.ocioso);
+
+      vm.moverPeca('a', 0.3, 0.3);
+      expect((vm.state as MapaPronto).sincronizacao, Sincronizacao.salvando);
+
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(fakeMapa.salvo, isNotNull);
+      expect(fakeMapa.salvo!.pecas.single.x, 0.3);
+      expect((vm.state as MapaPronto).sincronizacao, Sincronizacao.ocioso);
+      await vm.close();
     });
 
     test('carregar clears the undo history', () async {

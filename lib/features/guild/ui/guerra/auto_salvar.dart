@@ -47,7 +47,11 @@ class AutoSalvar {
     final ok = await salvar();
     _emVoo = false;
     if (ok) {
-      aoMudarStatus(Sincronizacao.ocioso);
+      // Stay "salvando…" if a newer edit was queued while this write was in
+      // flight — saying "salvo" now would claim the server has an edit it
+      // has not received yet. The queued write flips it to ocioso when it
+      // lands.
+      if (!(_timer?.isActive ?? false)) aoMudarStatus(Sincronizacao.ocioso);
     } else {
       aoMudarStatus(Sincronizacao.erro);
       _timer?.cancel();
@@ -55,12 +59,10 @@ class AutoSalvar {
     }
   }
 
-  /// Fires the pending write now, if any — for a manual "try again" after an
-  /// error, so the user is not left waiting on the retry timer.
-  void agora() {
-    _timer?.cancel();
-    unawaited(_executar());
-  }
+  /// Drops any armed debounce or post-error retry without saving — the manual
+  /// retry calls this first so its own write never races the timer AutoSalvar
+  /// had queued.
+  void cancelar() => _timer?.cancel();
 
   void dispose() => _timer?.cancel();
 }

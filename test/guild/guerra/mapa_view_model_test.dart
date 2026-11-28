@@ -293,6 +293,24 @@ void main() {
       await vm.close();
     });
 
+    test('closing during an in-flight save does not emit after close', () async {
+      final lento = _LentoMapaRepository(const MapaGuerra());
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        lento,
+        debounce: const Duration(milliseconds: 5),
+      );
+      await vm.carregar();
+      vm.moverPeca('a', 0.1, 0.1);
+      await Future<void>.delayed(const Duration(milliseconds: 15)); // save in flight
+      await vm.close();
+      lento.concluir('x@y.com'); // resolves after close
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+      // Reaching here without an unhandled "emit after close" is the assertion.
+      expect(true, isTrue);
+    });
+
     test('carregar clears the undo history', () async {
       final vm = comUmJogador();
       await vm.carregar();

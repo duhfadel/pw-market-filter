@@ -205,6 +205,8 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
   /// Manual save — the status line's "try again" after an error. The auto
   /// saver calls [_persistir] directly on its own debounce.
   Future<void> salvar() async {
+    // Drop any armed retry so this manual write is the only one in flight.
+    _auto.cancelar();
     _emitirSinc(Sincronizacao.salvando);
     final ok = await _persistir();
     _emitirSinc(ok ? Sincronizacao.ocioso : Sincronizacao.erro);
@@ -219,7 +221,9 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
     final atual = state;
     if (atual is! SalaPronta) return r.fold((_) => true, (_) => false);
     final ok = r.fold((_) => true, (_) => false);
-    if (ok) {
+    // A closed Cubit throws on emit — the screen may have been popped while
+    // the write was in flight, so stamp the audit only if still open.
+    if (ok && !isClosed) {
       final email = r.fold((e) => e, (_) => atual.salvoPorEmail);
       emit(
         SalaPronta(
@@ -239,6 +243,7 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
   }
 
   void _emitirSinc(Sincronizacao sinc) {
+    if (isClosed) return;
     final s = state;
     if (s is! SalaPronta) return;
     emit(_pronta(s, sincronizacao: sinc));

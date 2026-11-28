@@ -312,7 +312,7 @@ class _SeletorAba extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 88),
+              constraints: const BoxConstraints(maxWidth: 72),
               child: Text(
                 abaAtual,
                 overflow: TextOverflow.ellipsis,

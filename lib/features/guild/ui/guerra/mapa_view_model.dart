@@ -138,6 +138,8 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
   /// Manual save — the status line's "try again" after an error. The auto
   /// saver (see [AutoSalvar]) calls [_persistir] directly on its own debounce.
   Future<void> salvar() async {
+    // Drop any armed retry so this manual write is the only one in flight.
+    _auto.cancelar();
     _emitirSinc(Sincronizacao.salvando);
     final ok = await _persistir();
     _emitirSinc(ok ? Sincronizacao.ocioso : Sincronizacao.erro);
@@ -154,7 +156,9 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
     final atual = state;
     if (atual is! MapaPronto) return r.fold((_) => true, (_) => false);
     final ok = r.fold((_) => true, (_) => false);
-    if (ok) {
+    // The screen may have been popped while the write was in flight — a
+    // closed Cubit throws on emit, so stamp the audit only if still open.
+    if (ok && !isClosed) {
       final email = r.fold((e) => e, (_) => atual.salvoPorEmail);
       emit(
         atual.copyWith(
@@ -168,6 +172,7 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
   }
 
   void _emitirSinc(Sincronizacao sinc) {
+    if (isClosed) return;
     final s = state;
     if (s is! MapaPronto) return;
     emit(s.copyWith(sincronizacao: sinc));

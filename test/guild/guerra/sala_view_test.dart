@@ -448,6 +448,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a long tab name on the aba pill does not overflow at 390px', (
+    tester,
+  ) async {
+    final jogadoresLongos = [
+      for (var i = 0; i < 4; i++)
+        _jogador(
+          'j$i',
+          'Jogador Com Nome Bem Longo $i',
+          classe: 'Bardo',
+          nivelAtaque: 70,
+        ),
+    ];
+    final formacao = FormacaoGuerra(
+      grupos: [
+        GrupoGuerra(
+          nome: 'Pt 1 de linha de frente longa',
+          cor: '#56A8F5',
+          aba: 'Defesa da torre do meio do mapa',
+          membros: [for (var i = 0; i < 4; i++) MembroGuerra(jogadorId: 'j$i')],
+        ),
+      ],
+      abas: const ['Defesa da torre do meio do mapa'],
+    );
+    _registrar(
+      _FakeFormacaoRepository(formacao),
+      _FakeJogadoresRepository(jogadoresLongos),
+    );
+
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(const MaterialApp(home: SalaGuerrasView()));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a crowded board does not overflow on a wide desktop window', (
     tester,
   ) async {

@@ -11,23 +11,28 @@ import 'papel.dart';
 enum SecaoGuild {
   jogadores,
   salaGuerras,
+  mapaGuerra,
   financeiro;
 
   String get rotulo => switch (this) {
     SecaoGuild.jogadores => 'Jogadores',
     SecaoGuild.salaGuerras => 'Sala de Guerras',
+    SecaoGuild.mapaGuerra => 'Mapa de Guerra',
     SecaoGuild.financeiro => 'Financeiro',
   };
 
   String get subtitulo => switch (this) {
     SecaoGuild.jogadores => 'Quem está na guilda, e a ficha de cada um',
     SecaoGuild.salaGuerras => 'Monta os pts',
+    SecaoGuild.mapaGuerra =>
+      'Posiciona as pts no mapa e planeja os ataques',
     SecaoGuild.financeiro => 'Saldo, lançamentos e o gasto fixo mensal',
   };
 
   IconData get icone => switch (this) {
     SecaoGuild.jogadores => Icons.groups,
     SecaoGuild.salaGuerras => Icons.shield,
+    SecaoGuild.mapaGuerra => Icons.map,
     SecaoGuild.financeiro => Icons.account_balance_wallet,
   };
 
@@ -44,6 +49,9 @@ enum SecaoGuild {
     // Not built yet, but it is the home of the sala_guerras role, so every
     // role sees it — including the one it is for.
     SecaoGuild.salaGuerras => true,
+    // The map is the war role's companion to the sala — same audience; the
+    // server (RLS via papel_do) is what gates writes.
+    SecaoGuild.mapaGuerra => true,
     SecaoGuild.financeiro => papel == Papel.admin || papel == Papel.staffEditor,
   };
 }

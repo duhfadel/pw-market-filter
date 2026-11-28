@@ -7,13 +7,18 @@ import 'package:pw_market_filter/core/result/result.dart';
 import 'package:pw_market_filter/features/guild/data/financeiro_repository.dart';
 import 'package:pw_market_filter/features/guild/data/formacao_repository.dart';
 import 'package:pw_market_filter/features/guild/data/jogadores_repository.dart';
+import 'package:pw_market_filter/features/guild/data/mapa_repository.dart';
 import 'package:pw_market_filter/features/guild/domain/financeiro/lancamento.dart';
 import 'package:pw_market_filter/features/guild/domain/guerra/formacao_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/mapa_guerra.dart';
 import 'package:pw_market_filter/features/guild/domain/jogador.dart';
 import 'package:pw_market_filter/features/guild/domain/papel.dart';
 import 'package:pw_market_filter/features/guild/ui/financeiro/fin_view_model.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/mapa_view_model.dart';
 import 'package:pw_market_filter/features/guild/ui/guerra/sala_view_model.dart';
 import 'package:pw_market_filter/features/guild/ui/menu_view.dart';
+
+import '../support/load_fonts.dart';
 
 /// The guild panel's menu-hub. `sala_guerras` has no business on the players
 /// screen — the server's RLS mirrors this — so its card must be absent, not
@@ -56,11 +61,25 @@ class _FakeFinanceiroRepository implements FinanceiroRepository {
   Future<Result<void>> remover(String id) async => const Success<void>(null);
 }
 
+class _FakeMapaRepository implements MapaRepository {
+  @override
+  Future<Result<MapaCarregado>> carregar() async =>
+      Success(MapaCarregado(const MapaGuerra()));
+
+  @override
+  Future<Result<String?>> salvar(MapaGuerra m) async => const Success(null);
+}
+
 void main() {
   Future<void> montar(WidgetTester tester, Papel papel) async {
     await tester.pumpWidget(MaterialApp(home: MenuView(papel: papel)));
     await tester.pumpAndSettle();
   }
+
+  // Real fonts, not the harness's square-per-glyph stand-in — otherwise a
+  // two-line display title plus a two-line subtitle falsely overflows the
+  // fixed-height card, the same measurement trap the other view tests avoid.
+  setUpAll(loadAppFonts);
 
   setUp(() {
     // The sala and financeiro cards now navigate for real, which means
@@ -72,6 +91,13 @@ void main() {
       () => SalaGuerrasViewModel(
         _FakeFormacaoRepository(),
         _FakeJogadoresRepository(),
+      ),
+    );
+    getIt.registerFactory<MapaGuerraViewModel>(
+      () => MapaGuerraViewModel(
+        _FakeFormacaoRepository(),
+        _FakeJogadoresRepository(),
+        _FakeMapaRepository(),
       ),
     );
     getIt.registerFactory<FinanceiroViewModel>(
@@ -86,6 +112,9 @@ void main() {
     if (getIt.isRegistered<SalaGuerrasViewModel>()) {
       getIt.unregister<SalaGuerrasViewModel>();
     }
+    if (getIt.isRegistered<MapaGuerraViewModel>()) {
+      getIt.unregister<MapaGuerraViewModel>();
+    }
     if (getIt.isRegistered<FinanceiroViewModel>()) {
       getIt.unregister<FinanceiroViewModel>();
     }
@@ -97,6 +126,7 @@ void main() {
     await montar(tester, Papel.salaGuerras);
 
     expect(find.text('Sala de Guerras'), findsOneWidget);
+    expect(find.text('Mapa de Guerra'), findsOneWidget);
     expect(find.text('Jogadores'), findsNothing);
   });
 
@@ -105,6 +135,7 @@ void main() {
 
     expect(find.text('Jogadores'), findsOneWidget);
     expect(find.text('Sala de Guerras'), findsOneWidget);
+    expect(find.text('Mapa de Guerra'), findsOneWidget);
     expect(find.text('Financeiro'), findsOneWidget);
   });
 
@@ -143,6 +174,16 @@ void main() {
     // distinct from the menu card's title just tapped.
     expect(find.text('Sala de guerras'), findsOneWidget);
     expect(find.text('Disponíveis (0)'), findsOneWidget);
+  });
+
+  testWidgets('tapping the mapa card pushes MapaGuerraView', (tester) async {
+    await montar(tester, Papel.admin);
+
+    await tester.tap(find.text('Mapa de Guerra'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mapa de guerra'), findsOneWidget);
+    expect(find.text('FORA DO MAPA'), findsOneWidget);
   });
 
   testWidgets('tapping the financeiro card pushes FinanceiroView', (

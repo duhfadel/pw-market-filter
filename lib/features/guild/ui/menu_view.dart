@@ -6,6 +6,7 @@ import '../../../core/theme/pw_theme.dart';
 import '../domain/papel.dart';
 import '../domain/secao_guild.dart';
 import 'financeiro/fin_view.dart';
+import 'guerra/mapa_guerra_view.dart';
 import 'guerra/sala_view.dart';
 import 'roster_view.dart';
 
@@ -115,6 +116,10 @@ class _CartaoSecao extends StatelessWidget {
         Navigator.of(
           context,
         ).push(MaterialPageRoute(builder: (_) => const SalaGuerrasView()));
+      case SecaoGuild.mapaGuerra:
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const MapaGuerraView()));
       case SecaoGuild.financeiro:
         Navigator.of(
           context,

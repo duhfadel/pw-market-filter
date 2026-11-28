@@ -229,6 +229,48 @@ void main() {
       expect((vm.state as MapaPronto).mapa.setas, hasLength(1));
     });
 
+    test('annotations: add text/icon, move, edit, remove — all undoable', () async {
+      final vm = comUmJogador();
+      await vm.carregar();
+      vm.adicionarTexto('entrar aqui');
+      vm.adicionarIcone('bandeira');
+      var mapa = (vm.state as MapaPronto).mapa;
+      expect(mapa.anotacoes, hasLength(2));
+      expect(mapa.anotacoes[0].tipo, TipoAnotacao.texto);
+      expect(mapa.anotacoes[1].tipo, TipoAnotacao.icone);
+
+      final idTexto = mapa.anotacoes[0].id;
+      vm.moverAnotacao(idTexto, 0.9, 0.9);
+      expect(
+        (vm.state as MapaPronto).mapa.anotacoes
+            .firstWhere((a) => a.id == idTexto)
+            .x,
+        0.9,
+      );
+      vm.editarAnotacao(idTexto, 'esperar');
+      expect(
+        (vm.state as MapaPronto).mapa.anotacoes
+            .firstWhere((a) => a.id == idTexto)
+            .valor,
+        'esperar',
+      );
+      vm.removerAnotacao(idTexto);
+      expect((vm.state as MapaPronto).mapa.anotacoes, hasLength(1));
+
+      // Each step was undoable: undo the removal.
+      vm.desfazer();
+      expect((vm.state as MapaPronto).mapa.anotacoes, hasLength(2));
+    });
+
+    test('resetar also clears annotations', () async {
+      final vm = comUmJogador();
+      await vm.carregar();
+      vm.adicionarTexto('x');
+      vm.resetar();
+      expect((vm.state as MapaPronto).mapa.anotacoes, isEmpty);
+      expect((vm.state as MapaPronto).mapa.vazio, isTrue);
+    });
+
     test('carregar clears the undo history', () async {
       final vm = comUmJogador();
       await vm.carregar();

@@ -49,6 +49,49 @@ void main() {
       expect(semSetas.semPeca('a').vazio, isTrue);
     });
 
+    test('annotations: add, move, edit, remove, and vazio', () {
+      final m = MapaGuerra().comAnotacao(
+        const AnotacaoMapa(
+          id: 'n1',
+          tipo: TipoAnotacao.texto,
+          x: 0.2,
+          y: 0.3,
+          valor: 'entrar aqui',
+        ),
+      );
+      expect(m.anotacoes, hasLength(1));
+      expect(m.vazio, isFalse);
+      final movida = m.moverAnotacao('n1', 0.8, 0.9);
+      expect(movida.anotacoes.single.x, 0.8);
+      final editada = movida.editarAnotacao('n1', 'esperar');
+      expect(editada.anotacoes.single.valor, 'esperar');
+      expect(editada.semAnotacao('n1').anotacoes, isEmpty);
+      expect(editada.semAnotacao('n1').vazio, isTrue);
+    });
+
+    test('annotations round-trip through json', () {
+      final m = MapaGuerra()
+          .comAnotacao(const AnotacaoMapa(
+            id: 'n1',
+            tipo: TipoAnotacao.icone,
+            x: 0.1,
+            y: 0.1,
+            valor: 'bandeira',
+          ))
+          .comAnotacao(const AnotacaoMapa(
+            id: 'n2',
+            tipo: TipoAnotacao.texto,
+            x: 0.5,
+            y: 0.5,
+            valor: 'foco',
+          ));
+      final back = MapaGuerra.deJsonb(m.paraJsonb());
+      expect(back.anotacoes, hasLength(2));
+      expect(back.anotacoes.first.tipo, TipoAnotacao.icone);
+      expect(back.anotacoes.first.valor, 'bandeira');
+      expect(back.anotacoes.last.valor, 'foco');
+    });
+
     test('round-trips through json', () {
       final m = MapaGuerra()
           .comPeca('a', 0.25, 0.75)

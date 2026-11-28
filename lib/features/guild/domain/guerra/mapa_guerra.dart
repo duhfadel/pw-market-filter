@@ -54,15 +54,68 @@ class SetaMapa {
   };
 }
 
+/// A free annotation on the map: a short text the user types, or a tactical
+/// marker icon. Like a player token it lives at a fraction (0..1) position
+/// and is dragged freely — but it belongs to nobody, so it carries its own
+/// stable [id] (for moving, editing and removing) instead of a jogadorId.
+/// [valor] is the typed text for [TipoAnotacao.texto], or the icon key (see
+/// `anotacao_icones.dart`) for [TipoAnotacao.icone].
+enum TipoAnotacao { texto, icone }
+
+class AnotacaoMapa {
+  const AnotacaoMapa({
+    required this.id,
+    required this.tipo,
+    required this.x,
+    required this.y,
+    required this.valor,
+  });
+
+  final String id;
+  final TipoAnotacao tipo;
+  final double x;
+  final double y;
+  final String valor;
+
+  AnotacaoMapa copyWith({double? x, double? y, String? valor}) => AnotacaoMapa(
+    id: id,
+    tipo: tipo,
+    x: x ?? this.x,
+    y: y ?? this.y,
+    valor: valor ?? this.valor,
+  );
+
+  factory AnotacaoMapa.fromJson(Map<String, dynamic> j) => AnotacaoMapa(
+    id: j['id'] as String,
+    tipo: j['tipo'] == 'icone' ? TipoAnotacao.icone : TipoAnotacao.texto,
+    x: (j['x'] as num).toDouble(),
+    y: (j['y'] as num).toDouble(),
+    valor: j['valor'] as String,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'tipo': tipo == TipoAnotacao.icone ? 'icone' : 'texto',
+    'x': x,
+    'y': y,
+    'valor': valor,
+  };
+}
+
 /// The war map's own state: where each placed player sits, and the arrows
 /// drawn. Pure and immutable, mirroring `FormacaoGuerra` — every mutator
 /// returns a new map. The formation remains the source of WHO exists and
 /// which pt (colour) they are in; this holds only WHERE and the arrows.
 class MapaGuerra {
-  const MapaGuerra({this.pecas = const [], this.setas = const []});
+  const MapaGuerra({
+    this.pecas = const [],
+    this.setas = const [],
+    this.anotacoes = const [],
+  });
 
   final List<PosicaoPeca> pecas;
   final List<SetaMapa> setas;
+  final List<AnotacaoMapa> anotacoes;
 
   /// Upsert by jogadorId — repositioning a piece replaces its position, it
   /// never adds a second token for the same player.
@@ -73,6 +126,7 @@ class MapaGuerra {
       PosicaoPeca(jogadorId: jogadorId, x: x, y: y),
     ],
     setas: setas,
+    anotacoes: anotacoes,
   );
 
   MapaGuerra semPeca(String jogadorId) => MapaGuerra(
@@ -81,10 +135,11 @@ class MapaGuerra {
         if (p.jogadorId != jogadorId) p,
     ],
     setas: setas,
+    anotacoes: anotacoes,
   );
 
   MapaGuerra comSeta(SetaMapa s) =>
-      MapaGuerra(pecas: pecas, setas: [...setas, s]);
+      MapaGuerra(pecas: pecas, setas: [...setas, s], anotacoes: anotacoes);
 
   MapaGuerra semSeta(int indice) => MapaGuerra(
     pecas: pecas,
@@ -92,13 +147,49 @@ class MapaGuerra {
       for (var i = 0; i < setas.length; i++)
         if (i != indice) setas[i],
     ],
+    anotacoes: anotacoes,
   );
 
-  /// Drops every arrow, keeping the pieces where they are.
-  MapaGuerra semSetas() => MapaGuerra(pecas: pecas);
+  /// Drops every arrow, keeping the pieces and annotations where they are.
+  MapaGuerra semSetas() => MapaGuerra(pecas: pecas, anotacoes: anotacoes);
 
-  /// Nothing placed and no arrows — the state a fresh reset leaves behind.
-  bool get vazio => pecas.isEmpty && setas.isEmpty;
+  /// Appends an annotation.
+  MapaGuerra comAnotacao(AnotacaoMapa a) =>
+      MapaGuerra(pecas: pecas, setas: setas, anotacoes: [...anotacoes, a]);
+
+  /// Moves an annotation by id (upsert of its position).
+  MapaGuerra moverAnotacao(String id, double x, double y) => MapaGuerra(
+    pecas: pecas,
+    setas: setas,
+    anotacoes: [
+      for (final a in anotacoes)
+        if (a.id == id) a.copyWith(x: x, y: y) else a,
+    ],
+  );
+
+  /// Edits an annotation's text by id.
+  MapaGuerra editarAnotacao(String id, String valor) => MapaGuerra(
+    pecas: pecas,
+    setas: setas,
+    anotacoes: [
+      for (final a in anotacoes)
+        if (a.id == id) a.copyWith(valor: valor) else a,
+    ],
+  );
+
+  /// Removes an annotation by id.
+  MapaGuerra semAnotacao(String id) => MapaGuerra(
+    pecas: pecas,
+    setas: setas,
+    anotacoes: [
+      for (final a in anotacoes)
+        if (a.id != id) a,
+    ],
+  );
+
+  /// Nothing placed, no arrows and no annotations — the state a fresh reset
+  /// leaves behind.
+  bool get vazio => pecas.isEmpty && setas.isEmpty && anotacoes.isEmpty;
 
   /// The positions whose player is still placed in some pt — the only ones
   /// ever drawn. A position for a player who left the formation is ignored.
@@ -113,8 +204,11 @@ class MapaGuerra {
 
   /// Drops positions for players no longer placed. Called before saving so a
   /// departed player's stale position never lingers in the row.
-  MapaGuerra podado(Set<String> colocados) =>
-      MapaGuerra(pecas: posicionados(colocados), setas: setas);
+  MapaGuerra podado(Set<String> colocados) => MapaGuerra(
+    pecas: posicionados(colocados),
+    setas: setas,
+    anotacoes: anotacoes,
+  );
 
   factory MapaGuerra.fromJson(Map<String, dynamic> j) => MapaGuerra(
     pecas: [
@@ -125,11 +219,16 @@ class MapaGuerra {
       for (final s in (j['setas'] as List? ?? const []))
         SetaMapa.fromJson(s as Map<String, dynamic>),
     ],
+    anotacoes: [
+      for (final a in (j['anotacoes'] as List? ?? const []))
+        AnotacaoMapa.fromJson(a as Map<String, dynamic>),
+    ],
   );
 
   Map<String, dynamic> toJson() => {
     'pecas': [for (final p in pecas) p.toJson()],
     'setas': [for (final s in setas) s.toJson()],
+    'anotacoes': [for (final a in anotacoes) a.toJson()],
   };
 
   /// The jsonb shape stored in Supabase — same as [toJson].

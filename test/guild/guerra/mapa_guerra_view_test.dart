@@ -155,6 +155,35 @@ void main() {
     expect(botao('Desfazer').onPressed, isNotNull);
   });
 
+  testWidgets('adding a text annotation places it on the map', (tester) async {
+    _registrar(const MapaGuerra());
+    await tester.pumpWidget(const MaterialApp(home: MapaGuerraView()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(TextButton, 'Texto'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'foco');
+    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('foco'), findsOneWidget);
+  });
+
+  testWidgets('adding an icon annotation places it on the map', (tester) async {
+    _registrar(const MapaGuerra());
+    await tester.pumpWidget(const MaterialApp(home: MapaGuerraView()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(TextButton, 'Ícone'));
+    await tester.pumpAndSettle();
+    expect(find.text('Escolher ícone'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.flag));
+    await tester.pumpAndSettle();
+
+    // The dialog closed and the flag now lives on the map.
+    expect(find.byIcon(Icons.flag), findsOneWidget);
+  });
+
   testWidgets('with everyone placed the pool says all are on the map', (
     tester,
   ) async {

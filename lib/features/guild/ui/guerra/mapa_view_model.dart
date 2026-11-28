@@ -24,6 +24,12 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
   final List<MapaGuerra> _historico = [];
   static const _maxHistorico = 80;
 
+  // Monotonic source for annotation ids — unique within a session, which is
+  // all an id needs to be to address an annotation for move/edit/remove.
+  int _seqAnotacao = 0;
+  String _novaIdAnotacao() =>
+      'a${DateTime.now().microsecondsSinceEpoch}_${_seqAnotacao++}';
+
   Future<void> carregar() async {
     emit(const MapaCarregando());
     final rFormacao = await _formacaoRepo.carregar();
@@ -68,9 +74,37 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
   /// Clears every arrow, keeping the pieces. Undoable.
   void apagarSetas() => _mudarMapa((m) => m.semSetas());
 
-  /// Clears everything — pieces and arrows. Undoable, so a misfire is one
-  /// Desfazer away; the screen still confirms before calling it.
+  /// Clears everything — pieces, arrows and annotations. Undoable, so a
+  /// misfire is one Desfazer away; the screen still confirms before calling it.
   void resetar() => _mudarMapa((_) => const MapaGuerra());
+
+  /// Adds a text annotation at the centre, for the user to drag into place.
+  void adicionarTexto(String texto) =>
+      _novaAnotacao(TipoAnotacao.texto, texto);
+
+  /// Adds an icon-marker annotation at the centre (see `anotacao_icones.dart`).
+  void adicionarIcone(String chave) =>
+      _novaAnotacao(TipoAnotacao.icone, chave);
+
+  void _novaAnotacao(TipoAnotacao tipo, String valor) => _mudarMapa(
+    (m) => m.comAnotacao(
+      AnotacaoMapa(
+        id: _novaIdAnotacao(),
+        tipo: tipo,
+        x: 0.5,
+        y: 0.5,
+        valor: valor,
+      ),
+    ),
+  );
+
+  void moverAnotacao(String id, double x, double y) =>
+      _mudarMapa((m) => m.moverAnotacao(id, x, y));
+
+  void editarAnotacao(String id, String valor) =>
+      _mudarMapa((m) => m.editarAnotacao(id, valor));
+
+  void removerAnotacao(String id) => _mudarMapa((m) => m.semAnotacao(id));
 
   void moverPeca(String jogadorId, double x, double y) =>
       _mudarMapa((m) => m.comPeca(jogadorId, x, y));

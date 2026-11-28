@@ -7,6 +7,7 @@ import '../../../../core/theme/pw_theme.dart';
 import '../../domain/guerra/grupo_guerra.dart';
 import '../../domain/guerra/mapa_guerra.dart';
 import '../../domain/jogador.dart';
+import 'anotacao_icones.dart';
 import 'mapa_estado.dart';
 import 'mapa_view_model.dart';
 import 'rotulos_guerra.dart';
@@ -185,6 +186,16 @@ class _BarraTopo extends StatelessWidget {
             label: const Text('Resetar'),
             style: TextButton.styleFrom(foregroundColor: PWColors.danger),
           ),
+          TextButton.icon(
+            onPressed: () => _adicionarTexto(context),
+            icon: const Icon(Icons.text_fields, size: 18),
+            label: const Text('Texto'),
+          ),
+          TextButton.icon(
+            onPressed: () => _escolherIcone(context),
+            icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+            label: const Text('Ícone'),
+          ),
         ],
       ),
       Wrap(
@@ -246,6 +257,80 @@ class _BarraTopo extends StatelessWidget {
     );
     if (ok ?? false) vm.resetar();
   }
+
+  Future<void> _adicionarTexto(BuildContext context) async {
+    final texto = await _pedirTexto(context, titulo: 'Novo texto');
+    if (texto != null && texto.trim().isNotEmpty) vm.adicionarTexto(texto.trim());
+  }
+
+  Future<void> _escolherIcone(BuildContext context) async {
+    final chave = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: PWColors.painel,
+        title: const Text(
+          'Escolher ícone',
+          style: TextStyle(color: PWColors.papel),
+        ),
+        content: Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: [
+            for (final e in iconesAnotacao.entries)
+              InkWell(
+                onTap: () => Navigator.of(dialogContext).pop(e.key),
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Icon(e.value, color: PWColors.papel, size: 28),
+                ),
+              ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancelar'),
+          ),
+        ],
+      ),
+    );
+    if (chave != null) vm.adicionarIcone(chave);
+  }
+}
+
+/// Shared text-entry dialog for adding and editing a text annotation.
+Future<String?> _pedirTexto(
+  BuildContext context, {
+  String inicial = '',
+  required String titulo,
+}) {
+  final controller = TextEditingController(text: inicial);
+  return showDialog<String>(
+    context: context,
+    builder: (dialogContext) => AlertDialog(
+      backgroundColor: PWColors.painel,
+      title: Text(titulo, style: const TextStyle(color: PWColors.papel)),
+      content: TextField(
+        controller: controller,
+        autofocus: true,
+        maxLength: 40,
+        style: const TextStyle(color: PWColors.papel),
+        decoration: const InputDecoration(hintText: 'ex.: entrar aqui'),
+        onSubmitted: (v) => Navigator.of(dialogContext).pop(v),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(dialogContext).pop(),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(dialogContext).pop(controller.text),
+          child: const Text('OK'),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The "Fora do mapa" pool: placed players with no position yet, grouped by
@@ -268,7 +353,11 @@ class _Paleta extends StatelessWidget {
     // besides the ✕. A 1px border (transparent → accent) marks it while a
     // drag hovers, without shifting the layout.
     return DragTarget<String>(
-      onAcceptWithDetails: (d) => vm.tirarDoMapa(d.data),
+      onAcceptWithDetails: (d) {
+        // Only players belong to the pool; an annotation dropped here is left
+        // where it was.
+        if (!d.data.startsWith('a:')) vm.tirarDoMapa(d.data);
+      },
       builder: (context, cand, rej) => Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
@@ -438,7 +527,13 @@ class _CaixaMapaState extends State<_CaixaMapa> {
         child: DragTarget<String>(
           onAcceptWithDetails: (d) {
             final f = _fracDaGlobal(d.offset);
-            vm.moverPeca(d.data, f.dx, f.dy);
+            // An annotation payload is prefixed `a:`; a bare id is a player.
+            // UUIDs never contain a colon, so the two can't be confused.
+            if (d.data.startsWith('a:')) {
+              vm.moverAnotacao(d.data.substring(2), f.dx, f.dy);
+            } else {
+              vm.moverPeca(d.data, f.dx, f.dy);
+            }
           },
           builder: (context, cand, rej) => LayoutBuilder(
             builder: (context, c) {
@@ -476,6 +571,19 @@ class _CaixaMapaState extends State<_CaixaMapa> {
                           arrastavel: state.modo == ModoMapa.mover,
                         ),
                       ),
+                  for (final a in state.mapa.anotacoes)
+                    Positioned(
+                      left: a.x * w,
+                      top: a.y * h,
+                      child: FractionalTranslation(
+                        translation: const Offset(-0.5, -0.5),
+                        child: _AnotacaoArrastavel(
+                          anotacao: a,
+                          modoMover: state.modo == ModoMapa.mover,
+                          vm: vm,
+                        ),
+                      ),
+                    ),
                   // The seta-mode gesture layer sits above everything: a pan
                   // draws an arrow, a tap near one deletes it. Absent in move
                   // mode, so tokens drag normally.
@@ -574,6 +682,122 @@ class _PecaArrastavel extends StatelessWidget {
   }
 }
 
+/// A text or icon annotation on the map. Draggable in Mover mode (payload
+/// `a:<id>`, distinct from a player's bare id); a tap on a text opens the
+/// editor, the ✕ removes it. In Seta mode it is inert — the arrow-drawing
+/// gesture layer sits on top.
+class _AnotacaoArrastavel extends StatelessWidget {
+  const _AnotacaoArrastavel({
+    required this.anotacao,
+    required this.modoMover,
+    required this.vm,
+  });
+
+  final AnotacaoMapa anotacao;
+  final bool modoMover;
+  final MapaGuerraViewModel vm;
+
+  @override
+  Widget build(BuildContext context) {
+    final corpo = _corpo();
+    if (!modoMover) return corpo;
+    final comAcoes = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        GestureDetector(
+          onTap: anotacao.tipo == TipoAnotacao.texto
+              ? () => _editar(context)
+              : null,
+          child: corpo,
+        ),
+        Positioned(
+          right: -6,
+          top: -8,
+          child: GestureDetector(
+            onTap: () => vm.removerAnotacao(anotacao.id),
+            child: Container(
+              width: 18,
+              height: 18,
+              decoration: const BoxDecoration(
+                color: PWColors.surface,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const Text(
+                '✕',
+                style: TextStyle(color: PWColors.apagado, fontSize: 11),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.grab,
+      child: Draggable<String>(
+        data: 'a:\${anotacao.id}',
+        dragAnchorStrategy: pointerDragAnchorStrategy,
+        feedback: Material(color: Colors.transparent, child: corpo),
+        childWhenDragging: Opacity(opacity: 0.25, child: comAcoes),
+        child: comAcoes,
+      ),
+    );
+  }
+
+  Widget _corpo() {
+    if (anotacao.tipo == TipoAnotacao.icone) {
+      final ic = iconesAnotacao[anotacao.valor];
+      // A key the set no longer knows draws nothing rather than a broken box.
+      if (ic == null) return const SizedBox.shrink();
+      return Icon(
+        ic,
+        size: 30,
+        color: PWColors.papel,
+        shadows: [
+          Shadow(
+            color: PWColors.sombra,
+            blurRadius: 3,
+            offset: const Offset(0, 1),
+          ),
+        ],
+      );
+    }
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: PWColors.sombra.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(5),
+      ),
+      child: Text(
+        anotacao.valor,
+        style: TextStyle(
+          color: PWColors.papel,
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          shadows: [
+            Shadow(
+              color: PWColors.sombra,
+              blurRadius: 2,
+              offset: const Offset(0, 1),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editar(BuildContext context) async {
+    final texto = await _pedirTexto(
+      context,
+      inicial: anotacao.valor,
+      titulo: 'Editar texto',
+    );
+    if (texto != null && texto.trim().isNotEmpty) {
+      vm.editarAnotacao(anotacao.id, texto.trim());
+    }
+  }
+}
+
 class _Dica extends StatelessWidget {
   const _Dica();
 
@@ -581,8 +805,10 @@ class _Dica extends StatelessWidget {
   Widget build(BuildContext context) => const Padding(
     padding: EdgeInsets.only(top: 8),
     child: Text(
-      'Mover: arraste cada jogador pelo mapa (o ✕ devolve à coluna). '
-      'Seta: troque o modo e arraste de um ponto a outro para marcar um ataque.',
+      'Mover: arraste jogadores, textos e ícones pelo mapa (o ✕ remove; '
+      'toque num texto para editar). Seta: troque o modo e arraste de um '
+      'ponto a outro para marcar um ataque. + Texto / + Ícone adicionam '
+      'anotações.',
       style: TextStyle(color: PWColors.apagado, fontSize: 11.5),
     ),
   );

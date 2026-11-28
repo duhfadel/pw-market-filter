@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../../core/theme/pw_colors.dart';
+import '../rotulos_guerra.dart';
 import '../../../domain/guerra/formacao_guerra.dart';
 import '../../../domain/guerra/grupo_guerra.dart';
 import '../../../domain/jogador.dart';
@@ -15,15 +16,6 @@ import 'chip_jogador.dart';
 /// `PWColors` is allowed to draw, and even there it has to come from this
 /// list rather than from anywhere the game itself did not already define.
 final _paletaCores = PWColors.gradeHexes;
-
-/// Parses a group's stored hex (`#56A8F5`) into a [Color]. A string that
-/// fails to parse — nothing in this screen writes one — falls back to
-/// [PWColors.apagado] rather than crashing the card over a bad value.
-Color _corDeHex(String hex) {
-  final limpo = hex.replaceFirst('#', '');
-  final valor = int.tryParse(limpo, radix: 16);
-  return valor == null ? PWColors.apagado : Color(0xFF000000 | valor);
-}
 
 /// One party's card: its name, colour, member count and roster. The whole
 /// card is a `DragTarget<String>` for a dragged `jogadorId` — see
@@ -57,7 +49,7 @@ class CartaoPt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final vm = context.read<SalaGuerrasViewModel>();
-    final cor = _corDeHex(grupo.cor);
+    final cor = corDaPtDeHex(grupo.cor);
 
     return DragTarget<String>(
       // A full group refuses a newcomer — but a member already sitting in
@@ -204,7 +196,7 @@ class CartaoPt extends StatelessWidget {
                   width: 36,
                   height: 36,
                   decoration: BoxDecoration(
-                    color: _corDeHex(hex),
+                    color: corDaPtDeHex(hex),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: hex == grupo.cor

@@ -13,6 +13,7 @@ import '../../../../market/ocupacoes.dart';
 import '../../domain/guerra/formacao_guerra.dart';
 import '../../domain/jogador.dart';
 import '../mensagens.dart';
+import 'rotulos_guerra.dart';
 import 'sala_estado.dart';
 import 'sala_view_model.dart';
 import 'widgets/cartao_pt.dart';
@@ -43,18 +44,6 @@ const double _larguraCartaoPt = 300;
 /// nobody a name — and the label is what the author rides in on, since
 /// [salvoEm] is read from the server now and not only from this session's
 /// own save, so a teammate's save shows up here too.
-String _rotuloSalvo(DateTime? salvoEm, String? salvoPorEmail) {
-  if (salvoEm == null) return 'ainda não salvo';
-  final diff = DateTime.now().difference(salvoEm);
-  final quando = diff.inMinutes < 1
-      ? 'salvo agora'
-      : diff.inMinutes < 60
-      ? 'salvo há ${diff.inMinutes} min'
-      : 'salvo há ${diff.inHours} h';
-  if (salvoPorEmail == null || salvoPorEmail.isEmpty) return quando;
-  return '$quando · $salvoPorEmail';
-}
-
 /// The war room: the roster not yet placed on one side, the pts on the
 /// other. A chip moves between the two by its grab handle
 /// (`ChipJogador`'s `_Pega`): dragged onto a pt it calls `vm.mover(id, i)`,
@@ -178,7 +167,7 @@ class _BarraSalvar extends StatelessWidget {
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 240),
           child: Text(
-            _rotuloSalvo(pronta?.salvoEm, pronta?.salvoPorEmail),
+            rotuloSalvo(pronta?.salvoEm, pronta?.salvoPorEmail),
             overflow: TextOverflow.ellipsis,
             maxLines: 1,
             style: const TextStyle(color: PWColors.apagado, fontSize: 12),

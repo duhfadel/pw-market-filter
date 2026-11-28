@@ -1,0 +1,125 @@
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pw_market_filter/core/di/injection.dart';
+import 'package:pw_market_filter/core/result/result.dart';
+import 'package:pw_market_filter/features/guild/data/formacao_repository.dart';
+import 'package:pw_market_filter/features/guild/data/jogadores_repository.dart';
+import 'package:pw_market_filter/features/guild/data/mapa_repository.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/formacao_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/grupo_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/mapa_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/membro_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/jogador.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/mapa_guerra_view.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/mapa_view_model.dart';
+
+import '../../support/load_fonts.dart';
+
+class _FakeFormacaoRepository implements FormacaoRepository {
+  _FakeFormacaoRepository(this._formacao);
+  final FormacaoGuerra _formacao;
+
+  @override
+  Future<Result<FormacaoCarregada>> carregar() async =>
+      Success(FormacaoCarregada(_formacao));
+
+  @override
+  Future<Result<String?>> salvar(FormacaoGuerra f) async => const Success(null);
+}
+
+class _FakeJogadoresRepository implements JogadoresRepository {
+  _FakeJogadoresRepository(this._jogadores);
+  final List<Jogador> _jogadores;
+
+  @override
+  Future<Result<List<Jogador>>> lista() async => Success(_jogadores);
+
+  @override
+  Future<Result<void>> criar(Jogador j) async => const Success<void>(null);
+
+  @override
+  Future<Result<String>> subirPrint(Uint8List bytes, String nomeArquivo) async =>
+      Success(nomeArquivo);
+
+  @override
+  Future<Result<void>> editar(String id, Map<String, dynamic> campos) async =>
+      const Success<void>(null);
+}
+
+class _FakeMapaRepository implements MapaRepository {
+  _FakeMapaRepository(this._mapa);
+  final MapaGuerra _mapa;
+
+  @override
+  Future<Result<MapaCarregado>> carregar() async => Success(MapaCarregado(_mapa));
+
+  @override
+  Future<Result<String?>> salvar(MapaGuerra m) async => const Success(null);
+}
+
+Jogador _j(String id, String nome, String classe) =>
+    Jogador(id: id, nome: nome, classe: classe, status: 'transcrito');
+
+void _registrar(MapaGuerra mapa) {
+  getIt.registerFactory<MapaGuerraViewModel>(
+    () => MapaGuerraViewModel(
+      _FakeFormacaoRepository(
+        FormacaoGuerra(
+          grupos: [
+            GrupoGuerra(
+              nome: 'Frente',
+              cor: '#E8707C',
+              membros: [
+                MembroGuerra(jogadorId: 'a'),
+                MembroGuerra(jogadorId: 'b'),
+              ],
+            ),
+          ],
+        ),
+      ),
+      _FakeJogadoresRepository([
+        _j('a', 'Aaron', 'Guerreiro'),
+        _j('b', 'Bruno', 'Mago'),
+      ]),
+      _FakeMapaRepository(mapa),
+    ),
+  );
+}
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  tearDown(() {
+    if (getIt.isRegistered<MapaGuerraViewModel>()) {
+      getIt.unregister<MapaGuerraViewModel>();
+    }
+  });
+
+  testWidgets('a positioned player is a token; an unplaced one is in the pool', (
+    tester,
+  ) async {
+    _registrar(MapaGuerra().comPeca('a', 0.5, 0.5));
+
+    await tester.pumpWidget(const MaterialApp(home: MapaGuerraView()));
+    await tester.pumpAndSettle();
+
+    // Aaron is placed on the map; Bruno is still in "Fora do mapa".
+    expect(find.text('Aaron'), findsOneWidget);
+    expect(find.text('FORA DO MAPA'), findsOneWidget);
+    expect(find.text('Frente'), findsOneWidget);
+    expect(find.text('Bruno'), findsOneWidget);
+  });
+
+  testWidgets('with everyone placed the pool says all are on the map', (
+    tester,
+  ) async {
+    _registrar(MapaGuerra().comPeca('a', 0.3, 0.3).comPeca('b', 0.6, 0.6));
+
+    await tester.pumpWidget(const MaterialApp(home: MapaGuerraView()));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Todos no mapa.'), findsOneWidget);
+  });
+}

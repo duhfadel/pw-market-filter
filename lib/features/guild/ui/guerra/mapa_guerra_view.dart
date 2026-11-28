@@ -735,7 +735,7 @@ class _AnotacaoArrastavel extends StatelessWidget {
     return MouseRegion(
       cursor: SystemMouseCursors.grab,
       child: Draggable<String>(
-        data: 'a:\${anotacao.id}',
+        data: 'a:${anotacao.id}',
         dragAnchorStrategy: pointerDragAnchorStrategy,
         feedback: Material(color: Colors.transparent, child: corpo),
         childWhenDragging: Opacity(opacity: 0.25, child: comAcoes),

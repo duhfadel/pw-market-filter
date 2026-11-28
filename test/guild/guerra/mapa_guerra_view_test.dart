@@ -12,6 +12,7 @@ import 'package:pw_market_filter/features/guild/domain/guerra/grupo_guerra.dart'
 import 'package:pw_market_filter/features/guild/domain/guerra/mapa_guerra.dart';
 import 'package:pw_market_filter/features/guild/domain/guerra/membro_guerra.dart';
 import 'package:pw_market_filter/features/guild/domain/jogador.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/mapa_estado.dart';
 import 'package:pw_market_filter/features/guild/ui/guerra/mapa_guerra_view.dart';
 import 'package:pw_market_filter/features/guild/ui/guerra/mapa_view_model.dart';
 
@@ -62,9 +63,11 @@ class _FakeMapaRepository implements MapaRepository {
 Jogador _j(String id, String nome, String classe) =>
     Jogador(id: id, nome: nome, classe: classe, status: 'transcrito');
 
+MapaGuerraViewModel? _vmCriado;
+
 void _registrar(MapaGuerra mapa) {
   getIt.registerFactory<MapaGuerraViewModel>(
-    () => MapaGuerraViewModel(
+    () => _vmCriado = MapaGuerraViewModel(
       _FakeFormacaoRepository(
         FormacaoGuerra(
           grupos: [
@@ -92,6 +95,7 @@ void main() {
   setUpAll(loadAppFonts);
 
   tearDown(() {
+    _vmCriado = null;
     if (getIt.isRegistered<MapaGuerraViewModel>()) {
       getIt.unregister<MapaGuerraViewModel>();
     }
@@ -182,6 +186,34 @@ void main() {
 
     // The dialog closed and the flag now lives on the map.
     expect(find.byIcon(Icons.flag), findsOneWidget);
+  });
+
+  testWidgets('dragging a text annotation actually moves it', (tester) async {
+    _registrar(const MapaGuerra());
+    await tester.pumpWidget(const MaterialApp(home: MapaGuerraView()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(TextButton, 'Texto'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'foco');
+    await tester.tap(find.widgetWithText(FilledButton, 'OK'));
+    await tester.pumpAndSettle();
+
+    final antes = (_vmCriado!.state as MapaPronto).mapa.anotacoes.single;
+    expect(antes.x, 0.5);
+
+    await tester.drag(find.text('foco'), const Offset(60, -40));
+    await tester.pumpAndSettle();
+
+    final depois = (_vmCriado!.state as MapaPronto).mapa.anotacoes.single;
+    // Same annotation, new position — not a snap-back no-op (the bug where the
+    // drag payload carried a literal string instead of the real id).
+    expect(depois.id, antes.id);
+    expect(
+      depois.x == antes.x && depois.y == antes.y,
+      isFalse,
+      reason: 'the drag must change the position',
+    );
   });
 
   testWidgets('with everyone placed the pool says all are on the map', (

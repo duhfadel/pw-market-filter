@@ -126,25 +126,56 @@ class FormacaoGuerra {
   List<GrupoGuerra> ptsDaAba(String aba) =>
       grupos.where((g) => g.aba == aba).toList();
 
-  /// Appends a new, empty tab. A name already present is left alone rather
-  /// than duplicated.
+  /// The staff-facing label the war room's UI reserves for "every tab at
+  /// once" (`SalaGuerrasViewModel.todas` is shown on screen as "Todas").
+  /// A real tab named this, case-insensitively, would be visually and
+  /// structurally indistinguishable from the sentinel tab, and the two are
+  /// keyed by name on screen — the collision is a crash (`ValueKey`
+  /// assertion), not a cosmetic glitch. The check lives here rather than in
+  /// the UI because both [novaAba] and [renomearAba] need it, and a name
+  /// rule belongs beside the names it governs.
+  static const _rotuloTodasReservado = 'todas';
+
+  static bool _reservado(String nomeAparado) =>
+      nomeAparado.toLowerCase() == _rotuloTodasReservado;
+
+  /// Appends a new, empty tab. A no-op — the formation comes back exactly
+  /// as it was — when `nome` is blank once trimmed, already names an
+  /// existing tab case-insensitively, or is the reserved "Todas" label:
+  /// any of the three would hand two tabs the same on-screen key, which is
+  /// the duplicate-`ValueKey` crash this guard exists to prevent.
   FormacaoGuerra novaAba(String nome) {
+    final limpo = nome.trim();
+    if (limpo.isEmpty || _reservado(limpo)) return this;
     final atuais = abasEfetivas;
-    if (atuais.contains(nome)) {
-      return FormacaoGuerra(grupos: grupos, abas: atuais);
+    if (atuais.any((a) => a.toLowerCase() == limpo.toLowerCase())) {
+      return this;
     }
-    return FormacaoGuerra(grupos: grupos, abas: [...atuais, nome]);
+    return FormacaoGuerra(grupos: grupos, abas: [...atuais, limpo]);
   }
 
   /// Renames a tab, rewriting both the tab list and every group filed
-  /// under the old name.
+  /// under the old name. A no-op when `novo` is blank once trimmed, is the
+  /// reserved "Todas" label, or already names a *different* existing tab
+  /// case-insensitively — renaming a tab to the name it already has
+  /// (`antigo`, case included) is not a collision and goes through, which
+  /// is what lets a staff member fix only the capitalisation of a tab.
   FormacaoGuerra renomearAba(String antigo, String novo) {
+    final limpo = novo.trim();
+    if (limpo.isEmpty) return this;
+    final mesmoNome = limpo.toLowerCase() == antigo.toLowerCase();
+    if (!mesmoNome) {
+      if (_reservado(limpo)) return this;
+      if (abasEfetivas.any((a) => a.toLowerCase() == limpo.toLowerCase())) {
+        return this;
+      }
+    }
     final novasAbas = [
       for (final a in abasEfetivas)
-        if (a == antigo) novo else a,
+        if (a == antigo) limpo else a,
     ];
     final novosGrupos = [
-      for (final g in grupos) g.aba == antigo ? g.comAba(novo) : g,
+      for (final g in grupos) g.aba == antigo ? g.comAba(limpo) : g,
     ];
     return FormacaoGuerra(grupos: novosGrupos, abas: novasAbas);
   }

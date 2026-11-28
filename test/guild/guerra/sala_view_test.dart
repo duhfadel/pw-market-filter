@@ -258,19 +258,74 @@ void main() {
       expect(find.text('Pt Ataque'), findsOneWidget);
       expect(find.text('Pt Defesa'), findsNothing);
 
-      await tester.tap(find.byKey(const ValueKey('aba_todas')));
+      await tester.tap(find.byKey(const ValueKey('__sentinel_todas__')));
       await tester.pumpAndSettle();
 
       expect(find.text('Pt Ataque'), findsOneWidget);
       expect(find.text('Pt Defesa'), findsOneWidget);
 
-      await tester.tap(find.byKey(const ValueKey('aba_Defesa')));
+      await tester.tap(find.byKey(const ValueKey('aba:Defesa')));
       await tester.pumpAndSettle();
 
       expect(find.text('Pt Ataque'), findsNothing);
       expect(find.text('Pt Defesa'), findsOneWidget);
     },
   );
+
+  testWidgets('deleting the first visible pt under a non-Todas tab removes the '
+      'correct group — a regression guard for the visible-to-real index '
+      'mapping', (tester) async {
+    // Interleaved abas on purpose: "Defesa"'s pts sit at real indices
+    // [1, 3] of `formacao.grupos`, never at [0, 1] — exactly the shape
+    // that would expose a mapping that used the group's position
+    // within `ptsVisiveis` instead of `formacao.grupos.indexOf(grupo)`.
+    final formacao = FormacaoGuerra(
+      grupos: [
+        GrupoGuerra(nome: 'Pt A0', cor: '#56A8F5', aba: 'Ataque'),
+        GrupoGuerra(nome: 'Pt D1', cor: '#56A8F5', aba: 'Defesa'),
+        GrupoGuerra(nome: 'Pt A2', cor: '#56A8F5', aba: 'Ataque'),
+        GrupoGuerra(nome: 'Pt D3', cor: '#56A8F5', aba: 'Defesa'),
+      ],
+    );
+    _registrar(
+      _FakeFormacaoRepository(formacao),
+      _FakeJogadoresRepository(jogadores()),
+    );
+
+    await tester.pumpWidget(const MaterialApp(home: SalaGuerrasView()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('aba:Defesa')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pt D1'), findsOneWidget);
+    expect(find.text('Pt D3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pt_1')), findsOneWidget);
+    expect(find.byKey(const ValueKey('pt_3')), findsOneWidget);
+
+    // "Pt D1" is the FIRST pt visible under "Defesa", but its real
+    // index is 1 — deleting it must drop grupos[1], never grupos[0]
+    // ("Pt A0"), which a position-within-`ptsVisiveis` bug would do.
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(const ValueKey('pt_1')),
+        matching: find.byTooltip('Remover pt'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pt D1'), findsNothing);
+    expect(find.text('Pt D3'), findsOneWidget);
+
+    // Switch to Todas and confirm the other aba was never touched.
+    await tester.tap(find.byKey(const ValueKey('__sentinel_todas__')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pt A0'), findsOneWidget);
+    expect(find.text('Pt A2'), findsOneWidget);
+    expect(find.text('Pt D3'), findsOneWidget);
+    expect(find.text('Pt D1'), findsNothing);
+  });
 
   testWidgets('a failed save shows the typed error on a snackbar', (
     tester,

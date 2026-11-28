@@ -351,6 +351,48 @@ void main() {
       expect(s.abaAtiva, 'Bônus');
     });
 
+    test('novaAba does nothing — including to abaAtiva — on a duplicate or '
+        'reserved name', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+      expect((vm.state as SalaPronta).abaAtiva, 'Guerra');
+
+      vm.novaAba('reserva'); // case-insensitive duplicate of "Reserva"
+      var s = vm.state as SalaPronta;
+      expect(s.formacao.abasEfetivas, ['Guerra', 'Reserva']);
+      // abaAtiva must NOT jump to a tab that was never created — that
+      // would point the screen at a name `abasEfetivas` does not have.
+      expect(s.abaAtiva, 'Guerra');
+
+      vm.novaAba('Todas'); // the sentinel's own on-screen label
+      s = vm.state as SalaPronta;
+      expect(s.formacao.abasEfetivas, ['Guerra', 'Reserva']);
+      expect(s.abaAtiva, 'Guerra');
+    });
+
+    test('renomearAba does nothing — including to abaAtiva — on a duplicate '
+        'or reserved name', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+      expect((vm.state as SalaPronta).abaAtiva, 'Guerra');
+
+      vm.renomearAba('Guerra', 'reserva'); // duplicate of "Reserva"
+      var s = vm.state as SalaPronta;
+      expect(s.formacao.abasEfetivas, ['Guerra', 'Reserva']);
+      expect(s.abaAtiva, 'Guerra');
+
+      vm.renomearAba('Guerra', 'todas'); // reserved sentinel label
+      s = vm.state as SalaPronta;
+      expect(s.formacao.abasEfetivas, ['Guerra', 'Reserva']);
+      expect(s.abaAtiva, 'Guerra');
+    });
+
     test('apagarAba drops the tab and falls back when it was active', () async {
       final vm = SalaGuerrasViewModel(
         _FakeFormacaoRepository(_formacaoComDuasAbas()),

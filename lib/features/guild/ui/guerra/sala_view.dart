@@ -406,6 +406,15 @@ class _GradePts extends StatelessWidget {
   }
 }
 
+/// A real aba's tab key — distinct by construction from the `Todas`
+/// sentinel's fixed `ValueKey('__sentinel_todas__')` no matter what the
+/// staff member names the tab, including literally "todas" or "Todas": the
+/// `'aba:'` prefix is never produced by the sentinel's own key, so the two
+/// can never collide. `FormacaoGuerra.novaAba`/`renomearAba` already refuse
+/// that name going in — this is the second half of the guard, for data
+/// that predates the refusal.
+String _chaveAba(String aba) => 'aba:$aba';
+
 /// The tab bar: `Todas` plus one tab per [FormacaoGuerra.abasEfetivas] plus
 /// "+ nova aba". Wrapped in a horizontal [SingleChildScrollView] rather
 /// than a [Wrap] or a plain [Row] — a staff member can create up to twenty
@@ -426,7 +435,15 @@ class _BarraAbas extends StatelessWidget {
       child: Row(
         children: [
           _Aba(
-            key: const ValueKey('aba_todas'),
+            // A fixed string with no real aba name feeding into it, on
+            // purpose: `abasEfetivas` entries are keyed `'aba:$aba'` below,
+            // and a staff member can — however `novaAba`/`renomearAba` try
+            // to stop them — end up with an aba literally spelled "Todas"
+            // via old data this validation predates. No dynamic substring
+            // of this key can ever equal `_chaveAba`'s output, which is the
+            // whole point: two tabs sharing a `ValueKey` is a hard Flutter
+            // crash, not a cosmetic duplicate.
+            key: const ValueKey('__sentinel_todas__'),
             label: 'Todas',
             selecionada: abaAtiva == SalaGuerrasViewModel.todas,
             onTap: () => vm.trocarAba(SalaGuerrasViewModel.todas),
@@ -434,7 +451,7 @@ class _BarraAbas extends StatelessWidget {
           for (final aba in abas) ...[
             const SizedBox(width: 6),
             _Aba(
-              key: ValueKey('aba_$aba'),
+              key: ValueKey(_chaveAba(aba)),
               label: aba,
               selecionada: abaAtiva == aba,
               onTap: () => vm.trocarAba(aba),

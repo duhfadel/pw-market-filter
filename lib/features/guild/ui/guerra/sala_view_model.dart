@@ -125,19 +125,33 @@ class SalaGuerrasViewModel extends Cubit<SalaEstado> {
 
   /// Appends a new, empty tab and switches to it — a tab somebody just
   /// created is the one they meant to look at next.
-  void novaAba(String nome) => _comEstado(
-    (s) => _pronta(s, formacao: s.formacao.novaAba(nome), abaAtiva: nome),
-  );
+  ///
+  /// [FormacaoGuerra.novaAba] no-ops (returns the identical formation) on
+  /// a blank, duplicate or reserved name, and that has to be read here:
+  /// jumping [SalaPronta.abaAtiva] to `nome` regardless would point the
+  /// screen at a tab that was never actually created — not a crash, since
+  /// nothing renders a key for it, but every pt would vanish from the
+  /// grid with no tab on screen explaining why.
+  void novaAba(String nome) => _comEstado((s) {
+    final novaFormacao = s.formacao.novaAba(nome);
+    if (novaFormacao == s.formacao) return s;
+    return _pronta(s, formacao: novaFormacao, abaAtiva: nome.trim());
+  });
 
   /// Renames a tab. [SalaPronta.abaAtiva] follows the rename when it was
   /// pointed at the tab being renamed, so the screen does not silently
-  /// jump away from what is on it.
+  /// jump away from what is on it — but only when the rename actually
+  /// happened. The same no-op hazard [novaAba] guards against applies
+  /// here: a rejected rename (blank, reserved or a duplicate of a
+  /// *different* tab) must leave [SalaPronta.abaAtiva] exactly where it
+  /// was, not pointed at a name `FormacaoGuerra` never adopted.
   void renomearAba(String antigo, String novo) => _comEstado((s) {
     final novaFormacao = s.formacao.renomearAba(antigo, novo);
+    if (novaFormacao == s.formacao) return s;
     return _pronta(
       s,
       formacao: novaFormacao,
-      abaAtiva: s.abaAtiva == antigo ? novo : s.abaAtiva,
+      abaAtiva: s.abaAtiva == antigo ? novo.trim() : s.abaAtiva,
     );
   });
 

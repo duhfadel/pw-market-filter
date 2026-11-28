@@ -43,6 +43,53 @@ void main() {
       expect(f.grupos.every((g) => g.aba == 'Defesa'), isTrue);
     },
   );
+  test('novaAba is a no-op on a blank name, a case-insensitive duplicate, '
+      'or the reserved "Todas" label', () {
+    final f = FormacaoGuerra(
+      grupos: [
+        GrupoGuerra(nome: 'A', cor: '#fff', aba: 'Ataque', membros: const []),
+      ],
+      abas: ['Ataque', 'Defesa'],
+    );
+
+    expect(f.novaAba('   '), same(f));
+    expect(f.novaAba('ataque'), same(f)); // case-insensitive duplicate
+    expect(f.novaAba('DEFESA'), same(f)); // case-insensitive duplicate
+    expect(f.novaAba('todas'), same(f)); // reserved sentinel label
+    expect(f.novaAba('TODAS'), same(f)); // reserved, any case
+
+    final comNova = f.novaAba('  Flanco  ');
+    expect(comNova.abasEfetivas, ['Ataque', 'Defesa', 'Flanco']);
+  });
+  test('renomearAba is a no-op on a blank name, the reserved "Todas" label, '
+      'or a different existing aba — but renaming to the same name goes '
+      'through', () {
+    final f = FormacaoGuerra(
+      grupos: [
+        GrupoGuerra(nome: 'A', cor: '#fff', aba: 'Ataque', membros: const []),
+        GrupoGuerra(nome: 'D', cor: '#fff', aba: 'Defesa', membros: const []),
+      ],
+      abas: ['Ataque', 'Defesa'],
+    );
+
+    expect(f.renomearAba('Ataque', '   '), same(f));
+    expect(f.renomearAba('Ataque', 'todas'), same(f));
+    expect(f.renomearAba('Ataque', 'TODAS'), same(f));
+    // "Defesa" already exists under a different name — rejected.
+    expect(f.renomearAba('Ataque', 'defesa'), same(f));
+
+    // Renaming to the same name (even with different case/whitespace)
+    // is not a collision and must go through.
+    final mesmoNome = f.renomearAba('Ataque', '  Ataque  ');
+    expect(mesmoNome.abasEfetivas, ['Ataque', 'Defesa']);
+
+    final renomeada = f.renomearAba('Ataque', 'Linha de frente');
+    expect(renomeada.abasEfetivas, ['Linha de frente', 'Defesa']);
+    expect(
+      renomeada.grupos.firstWhere((g) => g.nome == 'A').aba,
+      'Linha de frente',
+    );
+  });
   test('ptsDaAba filters; disponiveis stays GLOBAL across abas', () {
     final f = FormacaoGuerra(
       grupos: [

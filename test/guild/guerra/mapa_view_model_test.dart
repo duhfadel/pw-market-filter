@@ -1,0 +1,152 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pw_market_filter/core/result/result.dart';
+import 'package:pw_market_filter/features/guild/data/formacao_repository.dart';
+import 'package:pw_market_filter/features/guild/data/jogadores_repository.dart';
+import 'package:pw_market_filter/features/guild/data/mapa_repository.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/formacao_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/grupo_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/mapa_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/guerra/membro_guerra.dart';
+import 'package:pw_market_filter/features/guild/domain/jogador.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/mapa_estado.dart';
+import 'package:pw_market_filter/features/guild/ui/guerra/mapa_view_model.dart';
+
+class _FakeFormacaoRepository implements FormacaoRepository {
+  _FakeFormacaoRepository(this._formacao);
+  final FormacaoGuerra _formacao;
+
+  @override
+  Future<Result<FormacaoCarregada>> carregar() async =>
+      Success(FormacaoCarregada(_formacao));
+
+  @override
+  Future<Result<String?>> salvar(FormacaoGuerra f) async => const Success(null);
+}
+
+class _FakeJogadoresRepository implements JogadoresRepository {
+  _FakeJogadoresRepository(this._jogadores);
+  final List<Jogador> _jogadores;
+
+  @override
+  Future<Result<List<Jogador>>> lista() async => Success(_jogadores);
+
+  @override
+  Future<Result<void>> criar(Jogador j) async => const Success<void>(null);
+
+  @override
+  Future<Result<String>> subirPrint(Uint8List bytes, String nomeArquivo) async =>
+      Success(nomeArquivo);
+
+  @override
+  Future<Result<void>> editar(String id, Map<String, dynamic> campos) async =>
+      const Success<void>(null);
+}
+
+class _FakeMapaRepository implements MapaRepository {
+  _FakeMapaRepository(this._mapa);
+  final MapaGuerra _mapa;
+  MapaGuerra? salvo;
+
+  @override
+  Future<Result<MapaCarregado>> carregar() async =>
+      Success(MapaCarregado(_mapa));
+
+  @override
+  Future<Result<String?>> salvar(MapaGuerra m) async {
+    salvo = m;
+    return const Success('quemsalvou@guilda.com');
+  }
+}
+
+Jogador _j(String id) => Jogador(id: id, nome: 'Jogador $id', status: 'transcrito');
+
+FormacaoGuerra _formacaoCom(String grupoCor, List<String> ids) => FormacaoGuerra(
+  grupos: [
+    GrupoGuerra(
+      nome: 'Frente',
+      cor: grupoCor,
+      membros: [for (final id in ids) MembroGuerra(jogadorId: id)],
+    ),
+  ],
+);
+
+void main() {
+  group('MapaGuerraViewModel', () {
+    test('carregar joins formation, roster and map; colour comes from the pt', () async {
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        _FakeMapaRepository(MapaGuerra().comPeca('a', 0.3, 0.4)),
+      );
+      await vm.carregar();
+      final s = vm.state;
+      expect(s, isA<MapaPronto>());
+      s as MapaPronto;
+      expect(s.colocados, {'a'});
+      expect(s.corDaPeca('a'), '#E8707C');
+      expect(s.mapa.pecas.single.x, 0.3);
+    });
+
+    test('carregar fails when any repository fails', () async {
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        _FailingMapaRepository(),
+      );
+      await vm.carregar();
+      expect(vm.state, isA<MapaFalha>());
+    });
+
+    test('salvar prunes positions for players no longer placed', () async {
+      final fakeMapa = _FakeMapaRepository(
+        MapaGuerra().comPeca('a', 0, 0).comPeca('gone', 0.9, 0.9),
+      );
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        fakeMapa,
+      );
+      await vm.carregar();
+      await vm.salvar();
+      expect(fakeMapa.salvo!.pecas.map((p) => p.jogadorId), ['a']);
+      expect((vm.state as MapaPronto).mapa.pecas.map((p) => p.jogadorId), ['a']);
+    });
+
+    test('trocarModo flips the edit mode', () async {
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        _FakeMapaRepository(const MapaGuerra()),
+      );
+      await vm.carregar();
+      expect((vm.state as MapaPronto).modo, ModoMapa.mover);
+      vm.trocarModo(ModoMapa.seta);
+      expect((vm.state as MapaPronto).modo, ModoMapa.seta);
+    });
+
+    test('adicionarSeta and apagarSeta change the arrow list', () async {
+      final vm = MapaGuerraViewModel(
+        _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+        _FakeJogadoresRepository([_j('a')]),
+        _FakeMapaRepository(const MapaGuerra()),
+      );
+      await vm.carregar();
+      vm.adicionarSeta(const SetaMapa(x1: 0, y1: 0, x2: 1, y2: 1));
+      expect((vm.state as MapaPronto).mapa.setas, hasLength(1));
+      vm.apagarSeta(0);
+      expect((vm.state as MapaPronto).mapa.setas, isEmpty);
+    });
+  });
+}
+
+class _FailingMapaRepository implements MapaRepository {
+  @override
+  Future<Result<MapaCarregado>> carregar() async =>
+      const Failure(GuildFailure(GuildErro.carregar));
+
+  @override
+  Future<Result<String?>> salvar(MapaGuerra m) async =>
+      const Failure(GuildFailure(GuildErro.salvar));
+}

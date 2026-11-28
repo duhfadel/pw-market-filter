@@ -7,6 +7,7 @@ import '../../features/guild/data/formacao_repository.dart';
 import '../../features/guild/data/mapa_repository.dart';
 import '../../features/guild/data/jogadores_repository.dart';
 import '../../features/guild/ui/financeiro/fin_view_model.dart';
+import '../../features/guild/ui/guerra/mapa_view_model.dart';
 import '../../features/guild/ui/guerra/sala_view_model.dart';
 import '../../features/home/data/ao_vivo_repository.dart';
 import '../../features/home/ui/ao_vivo_view_model.dart';
@@ -99,6 +100,16 @@ void configureDependencies() {
       () => SalaGuerrasViewModel(
         getIt<FormacaoRepository>(),
         getIt<JogadoresRepository>(),
+      ),
+    )
+    // A fábrica pela mesma razão da sala: o mapa é lido do servidor a cada
+    // entrada, e um singleton guardaria posições velhas depois de quem as
+    // editou ter saído da tela.
+    ..registerFactory<MapaGuerraViewModel>(
+      () => MapaGuerraViewModel(
+        getIt<FormacaoRepository>(),
+        getIt<JogadoresRepository>(),
+        getIt<MapaRepository>(),
       ),
     )
     // A fábrica pela mesma razão das duas acima: o livro-caixa é lido do

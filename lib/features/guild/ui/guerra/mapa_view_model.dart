@@ -1,0 +1,94 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+import '../../data/formacao_repository.dart';
+import '../../data/jogadores_repository.dart';
+import '../../data/mapa_repository.dart';
+import '../../domain/guerra/mapa_guerra.dart';
+import 'mapa_estado.dart';
+
+/// Joins the formation (who / pt-colour), the roster (id → name/class) and the
+/// map's own positions/arrows into one ready state, and edits the map. The
+/// formation and roster are read-only here — the Sala owns them; this screen
+/// only moves pieces and draws arrows.
+class MapaGuerraViewModel extends Cubit<MapaEstado> {
+  MapaGuerraViewModel(this._formacaoRepo, this._jogadoresRepo, this._mapaRepo)
+    : super(const MapaCarregando());
+
+  final FormacaoRepository _formacaoRepo;
+  final JogadoresRepository _jogadoresRepo;
+  final MapaRepository _mapaRepo;
+
+  Future<void> carregar() async {
+    emit(const MapaCarregando());
+    final rFormacao = await _formacaoRepo.carregar();
+    final rJogadores = await _jogadoresRepo.lista();
+    final rMapa = await _mapaRepo.carregar();
+
+    final carregada = rFormacao.fold((c) => c, (_) => null);
+    final jogadores = rJogadores.fold((js) => js, (_) => null);
+    final mapaC = rMapa.fold((m) => m, (_) => null);
+    if (carregada == null || jogadores == null || mapaC == null) {
+      emit(const MapaFalha());
+      return;
+    }
+
+    // Mirror the Sala: only transcribed players, and prune ghost members from
+    // the formation so a placed id always resolves to a real player.
+    final transcritos = jogadores.where((j) => j.transcrito).toList();
+    final podada = carregada.formacao.podada({
+      for (final j in transcritos) j.id,
+    });
+    emit(
+      MapaPronto(
+        formacao: podada,
+        jogadores: transcritos,
+        mapa: mapaC.mapa,
+        salvoEm: mapaC.salvoEm,
+        salvoPorEmail: mapaC.salvoPorEmail,
+      ),
+    );
+  }
+
+  void moverPeca(String jogadorId, double x, double y) =>
+      _mudarMapa((m) => m.comPeca(jogadorId, x, y));
+
+  void tirarDoMapa(String jogadorId) => _mudarMapa((m) => m.semPeca(jogadorId));
+
+  void adicionarSeta(SetaMapa seta) => _mudarMapa((m) => m.comSeta(seta));
+
+  void apagarSeta(int indice) => _mudarMapa((m) => m.semSeta(indice));
+
+  void trocarModo(ModoMapa modo) {
+    final s = state;
+    if (s is! MapaPronto) return;
+    emit(s.copyWith(modo: modo));
+  }
+
+  /// Persists the map. The departed players are pruned first — the formation
+  /// here knows who is still placed — so a stale position never lingers in
+  /// the row. A failed save keeps the previous audit (the `?? this.salvoEm`
+  /// in [MapaPronto.copyWith] is what makes `salvoEm: null` mean "unchanged").
+  Future<void> salvar() async {
+    final s = state;
+    if (s is! MapaPronto) return;
+    emit(s.copyWith(salvando: true));
+    final podado = s.mapa.podado(s.colocados);
+    final r = await _mapaRepo.salvar(podado);
+    final ok = r.fold((_) => true, (_) => false);
+    final email = r.fold((e) => e, (_) => s.salvoPorEmail);
+    emit(
+      s.copyWith(
+        mapa: podado,
+        salvando: false,
+        salvoEm: ok ? DateTime.now().toUtc() : null,
+        salvoPorEmail: email,
+      ),
+    );
+  }
+
+  void _mudarMapa(MapaGuerra Function(MapaGuerra) mudar) {
+    final s = state;
+    if (s is! MapaPronto) return;
+    emit(s.copyWith(mapa: mudar(s.mapa)));
+  }
+}

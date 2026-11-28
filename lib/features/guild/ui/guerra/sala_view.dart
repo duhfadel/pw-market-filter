@@ -206,7 +206,6 @@ class _Pronta extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.read<SalaGuerrasViewModel>();
     final jogadoresPorId = {for (final j in state.jogadores) j.id: j};
 
     // `state.disponiveis` is the raw id list, sorted by nothing in
@@ -229,11 +228,7 @@ class _Pronta extends StatelessWidget {
       controller: controller,
       onBuscaChange: onBuscaChange,
     );
-    final direita = _GradePts(
-      formacao: state.formacao,
-      jogadoresPorId: jogadoresPorId,
-      onNovaPt: vm.novaPt,
-    );
+    final direita = _GradePts(state: state, jogadoresPorId: jogadoresPorId);
 
     return LayoutBuilder(
       builder: (context, c) {
@@ -345,50 +340,339 @@ class _Disponiveis extends StatelessWidget {
   }
 }
 
-/// The right column: every pt plus the "+ nova pt" card, both the same
-/// fixed-ish width so they flow in a [Wrap] rather than a [GridView] — a
-/// pt's height depends on how many members it holds, and a `GridView`'s
-/// single `mainAxisExtent` cannot follow that, the exact trap this
-/// repository's own notes warn against.
+/// The right column: the tab bar, every pt visible under the active tab,
+/// plus the "+ nova pt" card — the pts the same fixed-ish width so they
+/// flow in a [Wrap] rather than a [GridView] — a pt's height depends on
+/// how many members it holds, and a `GridView`'s single `mainAxisExtent`
+/// cannot follow that, the exact trap this repository's own notes warn
+/// against.
 class _GradePts extends StatelessWidget {
-  const _GradePts({
-    required this.formacao,
-    required this.jogadoresPorId,
-    required this.onNovaPt,
-  });
+  const _GradePts({required this.state, required this.jogadoresPorId});
 
-  final FormacaoGuerra formacao;
+  final SalaPronta state;
   final Map<String, Jogador> jogadoresPorId;
-  final VoidCallback onNovaPt;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) {
-      final largura = c.maxWidth < _larguraCartaoPt
-          ? c.maxWidth
-          : _larguraCartaoPt;
-      return Wrap(
-        spacing: 12,
-        runSpacing: 12,
+  Widget build(BuildContext context) {
+    final vm = context.read<SalaGuerrasViewModel>();
+    final formacao = state.formacao;
+    final abas = formacao.abasEfetivas;
+    final visiveis = state.ptsVisiveis;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _BarraAbas(abas: abas, abaAtiva: state.abaAtiva),
+        const SizedBox(height: 12),
+        LayoutBuilder(
+          builder: (context, c) {
+            final largura = c.maxWidth < _larguraCartaoPt
+                ? c.maxWidth
+                : _larguraCartaoPt;
+            return Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final grupo in visiveis)
+                  SizedBox(
+                    width: largura,
+                    // `grupo`'s position in `formacao.grupos` — not its
+                    // position in `visiveis` — is what every call back
+                    // into the view model is keyed on. `visiveis` is
+                    // either `formacao.grupos` itself or a `where()` over
+                    // it, so the same `GrupoGuerra` instances are shared
+                    // between the two lists and `indexOf` (identity —
+                    // `GrupoGuerra` has no `==` override) finds the real
+                    // slot reliably.
+                    child: CartaoPt(
+                      key: ValueKey('pt_${formacao.grupos.indexOf(grupo)}'),
+                      grupoIndex: formacao.grupos.indexOf(grupo),
+                      grupo: grupo,
+                      jogadoresPorId: jogadoresPorId,
+                      abasEfetivas: abas,
+                    ),
+                  ),
+                if (formacao.grupos.length < FormacaoGuerra.maxGrupos)
+                  SizedBox(
+                    width: largura,
+                    child: _CartaoNovaPt(onTap: vm.novaPt),
+                  ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+}
+
+/// The tab bar: `Todas` plus one tab per [FormacaoGuerra.abasEfetivas] plus
+/// "+ nova aba". Wrapped in a horizontal [SingleChildScrollView] rather
+/// than a [Wrap] or a plain [Row] — a staff member can create up to twenty
+/// tabs (one per pt, in the degenerate case), and a `Row` that does not fit
+/// would overflow exactly the way the sibling iteration's layouts already
+/// have more than once.
+class _BarraAbas extends StatelessWidget {
+  const _BarraAbas({required this.abas, required this.abaAtiva});
+
+  final List<String> abas;
+  final String abaAtiva;
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.read<SalaGuerrasViewModel>();
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
         children: [
-          for (var i = 0; i < formacao.grupos.length; i++)
-            SizedBox(
-              width: largura,
-              child: CartaoPt(
-                key: ValueKey('pt_$i'),
-                grupoIndex: i,
-                grupo: formacao.grupos[i],
-                jogadoresPorId: jogadoresPorId,
+          _Aba(
+            key: const ValueKey('aba_todas'),
+            label: 'Todas',
+            selecionada: abaAtiva == SalaGuerrasViewModel.todas,
+            onTap: () => vm.trocarAba(SalaGuerrasViewModel.todas),
+          ),
+          for (final aba in abas) ...[
+            const SizedBox(width: 6),
+            _Aba(
+              key: ValueKey('aba_$aba'),
+              label: aba,
+              selecionada: abaAtiva == aba,
+              onTap: () => vm.trocarAba(aba),
+              onRenomear: () => showDialog<void>(
+                context: context,
+                builder: (_) => _DialogoNomeAba(
+                  titulo: 'Renomear aba',
+                  labelBotao: 'Salvar',
+                  nomeInicial: aba,
+                  onConfirmar: (novo) => vm.renomearAba(aba, novo),
+                ),
+              ),
+              onApagar: () => _abrirApagarAba(context, vm, aba),
+            ),
+          ],
+          const SizedBox(width: 6),
+          _BotaoNovaAba(
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (_) => _DialogoNomeAba(
+                titulo: 'Nova aba',
+                labelBotao: 'Criar',
+                onConfirmar: vm.novaAba,
               ),
             ),
-          if (formacao.grupos.length < FormacaoGuerra.maxGrupos)
-            SizedBox(
-              width: largura,
-              child: _CartaoNovaPt(onTap: onNovaPt),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _abrirApagarAba(
+    BuildContext context,
+    SalaGuerrasViewModel vm,
+    String aba,
+  ) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: PWColors.surface,
+        title: const Text(
+          'Apagar aba',
+          style: TextStyle(color: PWColors.papel),
+        ),
+        content: Text(
+          'Apagar "$aba"? As pts dela passam para a primeira aba restante.',
+          style: const TextStyle(color: PWColors.apagado),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () {
+              vm.apagarAba(aba);
+              Navigator.of(dialogContext).pop();
+            },
+            child: const Text('Apagar'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One tab: its label, highlighted while active, with rename/delete icons
+/// that only the active, real tab carries — `Todas` is a sentinel with
+/// nothing to rename or delete, and showing the icons on every tab would
+/// bury the one that matters under nineteen that do not.
+class _Aba extends StatelessWidget {
+  const _Aba({
+    required this.label,
+    required this.selecionada,
+    required this.onTap,
+    this.onRenomear,
+    this.onApagar,
+    super.key,
+  });
+
+  final String label;
+  final bool selecionada;
+  final VoidCallback onTap;
+  final VoidCallback? onRenomear;
+  final VoidCallback? onApagar;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(8),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: selecionada ? PWColors.elevado : PWColors.painel,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(
+          color: selecionada ? PWColors.accent : PWColors.filete,
+          width: selecionada ? 2 : 1,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: selecionada ? PWColors.papel : PWColors.apagado,
+              fontWeight: selecionada ? FontWeight.w700 : FontWeight.w500,
+            ),
+          ),
+          if (selecionada && onRenomear != null) ...[
+            const SizedBox(width: 2),
+            _IconeAba(
+              icon: Icons.edit_outlined,
+              cor: PWColors.apagado,
+              tooltip: 'Renomear aba',
+              onTap: onRenomear!,
+            ),
+          ],
+          if (selecionada && onApagar != null)
+            _IconeAba(
+              icon: Icons.delete_outline,
+              cor: PWColors.danger,
+              tooltip: 'Apagar aba',
+              onTap: onApagar!,
             ),
         ],
-      );
-    },
+      ),
+    ),
+  );
+}
+
+class _IconeAba extends StatelessWidget {
+  const _IconeAba({
+    required this.icon,
+    required this.cor,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color cor;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    icon: Icon(icon, size: 14, color: cor),
+    tooltip: tooltip,
+    onPressed: onTap,
+    visualDensity: VisualDensity.compact,
+    constraints: const BoxConstraints(minWidth: 24, minHeight: 24),
+    padding: EdgeInsets.zero,
+  );
+}
+
+class _BotaoNovaAba extends StatelessWidget {
+  const _BotaoNovaAba({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => InkWell(
+    key: const Key('nova_aba_botao'),
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(8),
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: PWColors.elevado.withValues(alpha: 0.4),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: PWColors.filete),
+      ),
+      child: const Text(
+        '+ nova aba',
+        style: TextStyle(color: PWColors.apagado, fontWeight: FontWeight.w600),
+      ),
+    ),
+  );
+}
+
+/// The nova-aba / renomear-aba dialog — a plain [AlertDialog] with one
+/// [TextField], shared by both because the two differ only in title,
+/// button label and whether a name is already there to edit.
+class _DialogoNomeAba extends StatefulWidget {
+  const _DialogoNomeAba({
+    required this.titulo,
+    required this.labelBotao,
+    required this.onConfirmar,
+    this.nomeInicial,
+  });
+
+  final String titulo;
+  final String labelBotao;
+  final String? nomeInicial;
+  final ValueChanged<String> onConfirmar;
+
+  @override
+  State<_DialogoNomeAba> createState() => _DialogoNomeAbaState();
+}
+
+class _DialogoNomeAbaState extends State<_DialogoNomeAba> {
+  late final _controller = TextEditingController(
+    text: widget.nomeInicial ?? '',
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _confirmar() {
+    final nome = _controller.text.trim();
+    if (nome.isEmpty) return;
+    widget.onConfirmar(nome);
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: PWColors.surface,
+    title: Text(widget.titulo, style: const TextStyle(color: PWColors.papel)),
+    content: TextField(
+      key: const Key('campo_nome_aba'),
+      controller: _controller,
+      autofocus: true,
+      style: const TextStyle(color: PWColors.papel),
+      decoration: const InputDecoration(labelText: 'Nome da aba'),
+      onSubmitted: (_) => _confirmar(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancelar'),
+      ),
+      FilledButton(onPressed: _confirmar, child: Text(widget.labelBotao)),
+    ],
   );
 }
 

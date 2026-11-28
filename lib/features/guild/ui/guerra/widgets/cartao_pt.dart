@@ -37,6 +37,7 @@ class CartaoPt extends StatelessWidget {
     required this.grupoIndex,
     required this.grupo,
     required this.jogadoresPorId,
+    required this.abasEfetivas,
     super.key,
   });
 
@@ -46,6 +47,12 @@ class CartaoPt extends StatelessWidget {
   /// Looked up once by the view and handed down, rather than rebuilt per
   /// card — the whole roster, not just this group's members.
   final Map<String, Jogador> jogadoresPorId;
+
+  /// Every tab the board currently has — [FormacaoGuerra.abasEfetivas] —
+  /// for the move-to-aba menu. Handed down rather than read off `grupo`
+  /// itself, since a group only knows the one tab it is on, not the full
+  /// set it could move to.
+  final List<String> abasEfetivas;
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +108,12 @@ class CartaoPt extends StatelessWidget {
                     cor: PWColors.apagado,
                     tooltip: 'Renomear',
                     onTap: () => _abrirRenomear(context, vm),
+                  ),
+                  _SeletorAba(
+                    grupoIndex: grupoIndex,
+                    abaAtual: grupo.aba,
+                    abasEfetivas: abasEfetivas,
+                    onEscolher: (aba) => vm.moverPtParaAba(grupoIndex, aba),
                   ),
                   const SizedBox(width: 6),
                   Text(
@@ -261,6 +274,56 @@ class _IconeBotao extends StatelessWidget {
     visualDensity: VisualDensity.compact,
     constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
     padding: EdgeInsets.zero,
+  );
+}
+
+/// The move-to-aba menu on a pt's header — picking a tab calls
+/// [onEscolher] with its name, which the view model turns into
+/// `vm.moverPtParaAba(grupoIndex, aba)`. Picking the tab the group is
+/// already on is harmless — `GrupoGuerra.comAba` just rebuilds it with the
+/// same value.
+class _SeletorAba extends StatelessWidget {
+  const _SeletorAba({
+    required this.grupoIndex,
+    required this.abaAtual,
+    required this.abasEfetivas,
+    required this.onEscolher,
+  });
+
+  final int grupoIndex;
+  final String abaAtual;
+  final List<String> abasEfetivas;
+  final ValueChanged<String> onEscolher;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 28,
+    height: 28,
+    child: PopupMenuButton<String>(
+      key: ValueKey('mover_aba_$grupoIndex'),
+      tooltip: 'Mover para aba',
+      padding: EdgeInsets.zero,
+      icon: const Icon(
+        Icons.drive_file_move_outlined,
+        size: 16,
+        color: PWColors.apagado,
+      ),
+      onSelected: onEscolher,
+      itemBuilder: (context) => [
+        for (final aba in abasEfetivas)
+          PopupMenuItem<String>(
+            value: aba,
+            child: Text(
+              aba,
+              style: TextStyle(
+                fontWeight: aba == abaAtual
+                    ? FontWeight.w700
+                    : FontWeight.normal,
+              ),
+            ),
+          ),
+      ],
+    ),
   );
 }
 

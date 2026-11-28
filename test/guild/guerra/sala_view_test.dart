@@ -227,6 +227,51 @@ void main() {
     expect(find.text('Pt 2'), findsOneWidget);
   });
 
+  testWidgets(
+    'the board shows only the active aba\'s pts, and Todas shows all',
+    (tester) async {
+      final formacao = FormacaoGuerra(
+        grupos: [
+          GrupoGuerra(
+            nome: 'Pt Ataque',
+            cor: '#56A8F5',
+            aba: 'Ataque',
+            membros: [MembroGuerra(jogadorId: 'a')],
+          ),
+          GrupoGuerra(
+            nome: 'Pt Defesa',
+            cor: '#56A8F5',
+            aba: 'Defesa',
+            membros: [MembroGuerra(jogadorId: 'b')],
+          ),
+        ],
+      );
+      _registrar(
+        _FakeFormacaoRepository(formacao),
+        _FakeJogadoresRepository(jogadores()),
+      );
+
+      await tester.pumpWidget(const MaterialApp(home: SalaGuerrasView()));
+      await tester.pumpAndSettle();
+
+      // Defaults to the formation's first effective tab, "Ataque".
+      expect(find.text('Pt Ataque'), findsOneWidget);
+      expect(find.text('Pt Defesa'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('aba_todas')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pt Ataque'), findsOneWidget);
+      expect(find.text('Pt Defesa'), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('aba_Defesa')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Pt Ataque'), findsNothing);
+      expect(find.text('Pt Defesa'), findsOneWidget);
+    },
+  );
+
   testWidgets('a failed save shows the typed error on a snackbar', (
     tester,
   ) async {

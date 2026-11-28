@@ -146,21 +146,46 @@ class _BarraTopo extends StatelessWidget {
     spacing: 12,
     runSpacing: 8,
     children: [
-      SegmentedButton<ModoMapa>(
-        segments: const [
-          ButtonSegment(
-            value: ModoMapa.mover,
-            icon: Icon(Icons.open_with, size: 18),
-            label: Text('Mover'),
+      Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        runSpacing: 8,
+        children: [
+          SegmentedButton<ModoMapa>(
+            segments: const [
+              ButtonSegment(
+                value: ModoMapa.mover,
+                icon: Icon(Icons.open_with, size: 18),
+                label: Text('Mover'),
+              ),
+              ButtonSegment(
+                value: ModoMapa.seta,
+                icon: Icon(Icons.arrow_outward, size: 18),
+                label: Text('Seta'),
+              ),
+            ],
+            selected: {state.modo},
+            onSelectionChanged: (s) => vm.trocarModo(s.first),
           ),
-          ButtonSegment(
-            value: ModoMapa.seta,
-            icon: Icon(Icons.arrow_outward, size: 18),
-            label: Text('Seta'),
+          // Disabled when there is nothing to act on — a button that does
+          // nothing teaches distrust of the ones that do.
+          TextButton.icon(
+            onPressed: state.podeDesfazer ? vm.desfazer : null,
+            icon: const Icon(Icons.undo, size: 18),
+            label: const Text('Desfazer'),
+          ),
+          TextButton.icon(
+            onPressed: state.mapa.setas.isEmpty ? null : vm.apagarSetas,
+            icon: const Icon(Icons.clear_all, size: 18),
+            label: const Text('Apagar setas'),
+          ),
+          TextButton.icon(
+            onPressed: state.mapa.vazio ? null : () => _confirmarReset(context),
+            icon: const Icon(Icons.restart_alt, size: 18),
+            label: const Text('Resetar'),
+            style: TextButton.styleFrom(foregroundColor: PWColors.danger),
           ),
         ],
-        selected: {state.modo},
-        onSelectionChanged: (s) => vm.trocarModo(s.first),
       ),
       Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -190,6 +215,37 @@ class _BarraTopo extends StatelessWidget {
       ),
     ],
   );
+
+  /// Reset wipes every piece and arrow, so it asks first — though Desfazer
+  /// can still bring it all back afterwards.
+  Future<void> _confirmarReset(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: PWColors.painel,
+        title: const Text(
+          'Resetar o mapa?',
+          style: TextStyle(color: PWColors.papel),
+        ),
+        content: const Text(
+          'Apaga todas as peças e setas. Dá para desfazer.',
+          style: TextStyle(color: PWColors.textMuted),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(backgroundColor: PWColors.danger),
+            child: const Text('Resetar'),
+          ),
+        ],
+      ),
+    );
+    if (ok ?? false) vm.resetar();
+  }
 }
 
 /// The "Fora do mapa" pool: placed players with no position yet, grouped by

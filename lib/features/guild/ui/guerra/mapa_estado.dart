@@ -28,6 +28,7 @@ class MapaPronto extends MapaEstado {
     this.salvoPorEmail,
     this.modo = ModoMapa.mover,
     this.salvando = false,
+    this.podeDesfazer = false,
   });
 
   final FormacaoGuerra formacao;
@@ -37,6 +38,11 @@ class MapaPronto extends MapaEstado {
   final String? salvoPorEmail;
   final ModoMapa modo;
   final bool salvando;
+
+  /// Whether the undo stack has anything to pop — the Desfazer button's
+  /// enabled state. The stack itself lives in the view model (transient, not
+  /// saved); the state only carries this flag so the button can read it.
+  final bool podeDesfazer;
 
   /// Every jogador_id placed in some pt — the map's universe of pieces.
   Set<String> get colocados => {
@@ -61,6 +67,7 @@ class MapaPronto extends MapaEstado {
     String? salvoPorEmail,
     ModoMapa? modo,
     bool? salvando,
+    bool? podeDesfazer,
   }) => MapaPronto(
     formacao: formacao,
     jogadores: jogadores,
@@ -69,5 +76,6 @@ class MapaPronto extends MapaEstado {
     salvoPorEmail: salvoPorEmail ?? this.salvoPorEmail,
     modo: modo ?? this.modo,
     salvando: salvando ?? this.salvando,
+    podeDesfazer: podeDesfazer ?? this.podeDesfazer,
   );
 }

@@ -18,6 +18,12 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
   final JogadoresRepository _jogadoresRepo;
   final MapaRepository _mapaRepo;
 
+  /// The undo stack: a snapshot of the map before each change. Transient —
+  /// not saved and not carried in any link, so a reload starts it empty. A
+  /// cap keeps a long session from growing it without bound.
+  final List<MapaGuerra> _historico = [];
+  static const _maxHistorico = 80;
+
   Future<void> carregar() async {
     emit(const MapaCarregando());
     final rFormacao = await _formacaoRepo.carregar();
@@ -38,6 +44,7 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
     final podada = carregada.formacao.podada({
       for (final j in transcritos) j.id,
     });
+    _historico.clear();
     emit(
       MapaPronto(
         formacao: podada,
@@ -48,6 +55,22 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
       ),
     );
   }
+
+  /// Reverts the last change of any kind — a move, a placement, a removal, an
+  /// arrow drawn or deleted, even a clear or reset. One step per press.
+  void desfazer() {
+    final s = state;
+    if (s is! MapaPronto || _historico.isEmpty) return;
+    final anterior = _historico.removeLast();
+    emit(s.copyWith(mapa: anterior, podeDesfazer: _historico.isNotEmpty));
+  }
+
+  /// Clears every arrow, keeping the pieces. Undoable.
+  void apagarSetas() => _mudarMapa((m) => m.semSetas());
+
+  /// Clears everything — pieces and arrows. Undoable, so a misfire is one
+  /// Desfazer away; the screen still confirms before calling it.
+  void resetar() => _mudarMapa((_) => const MapaGuerra());
 
   void moverPeca(String jogadorId, double x, double y) =>
       _mudarMapa((m) => m.comPeca(jogadorId, x, y));
@@ -96,6 +119,8 @@ class MapaGuerraViewModel extends Cubit<MapaEstado> {
   void _mudarMapa(MapaGuerra Function(MapaGuerra) mudar) {
     final s = state;
     if (s is! MapaPronto) return;
-    emit(s.copyWith(mapa: mudar(s.mapa)));
+    _historico.add(s.mapa);
+    if (_historico.length > _maxHistorico) _historico.removeAt(0);
+    emit(s.copyWith(mapa: mudar(s.mapa), podeDesfazer: true));
   }
 }

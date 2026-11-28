@@ -171,6 +171,72 @@ void main() {
       vm.apagarSeta(0);
       expect((vm.state as MapaPronto).mapa.setas, isEmpty);
     });
+
+    MapaGuerraViewModel comUmJogador() => MapaGuerraViewModel(
+      _FakeFormacaoRepository(_formacaoCom('#E8707C', ['a'])),
+      _FakeJogadoresRepository([_j('a')]),
+      _FakeMapaRepository(const MapaGuerra()),
+    );
+
+    test('podeDesfazer is false until a change, true after, false once undone',
+        () async {
+      final vm = comUmJogador();
+      await vm.carregar();
+      expect((vm.state as MapaPronto).podeDesfazer, isFalse);
+      vm.moverPeca('a', 0.2, 0.2);
+      expect((vm.state as MapaPronto).podeDesfazer, isTrue);
+      vm.desfazer();
+      expect((vm.state as MapaPronto).podeDesfazer, isFalse);
+      expect((vm.state as MapaPronto).mapa.pecas, isEmpty);
+    });
+
+    test('desfazer reverts the last action across different kinds', () async {
+      final vm = comUmJogador();
+      await vm.carregar();
+      vm.moverPeca('a', 0.2, 0.2); // place a
+      vm.adicionarSeta(const SetaMapa(x1: 0, y1: 0, x2: 1, y2: 1)); // add arrow
+      vm.moverPeca('a', 0.8, 0.8); // move a
+      expect((vm.state as MapaPronto).mapa.pecas.single.x, 0.8);
+      vm.desfazer(); // undo move
+      expect((vm.state as MapaPronto).mapa.pecas.single.x, 0.2);
+      expect((vm.state as MapaPronto).mapa.setas, hasLength(1));
+      vm.desfazer(); // undo arrow
+      expect((vm.state as MapaPronto).mapa.setas, isEmpty);
+      expect((vm.state as MapaPronto).mapa.pecas.single.x, 0.2);
+    });
+
+    test('apagarSetas clears arrows, keeps pieces, and is undoable', () async {
+      final vm = comUmJogador();
+      await vm.carregar();
+      vm.moverPeca('a', 0.5, 0.5);
+      vm.adicionarSeta(const SetaMapa(x1: 0, y1: 0, x2: 1, y2: 1));
+      vm.apagarSetas();
+      expect((vm.state as MapaPronto).mapa.setas, isEmpty);
+      expect((vm.state as MapaPronto).mapa.pecas, hasLength(1));
+      vm.desfazer();
+      expect((vm.state as MapaPronto).mapa.setas, hasLength(1));
+    });
+
+    test('resetar clears everything and is undoable', () async {
+      final vm = comUmJogador();
+      await vm.carregar();
+      vm.moverPeca('a', 0.5, 0.5);
+      vm.adicionarSeta(const SetaMapa(x1: 0, y1: 0, x2: 1, y2: 1));
+      vm.resetar();
+      expect((vm.state as MapaPronto).mapa.vazio, isTrue);
+      vm.desfazer();
+      expect((vm.state as MapaPronto).mapa.pecas, hasLength(1));
+      expect((vm.state as MapaPronto).mapa.setas, hasLength(1));
+    });
+
+    test('carregar clears the undo history', () async {
+      final vm = comUmJogador();
+      await vm.carregar();
+      vm.moverPeca('a', 0.5, 0.5);
+      expect((vm.state as MapaPronto).podeDesfazer, isTrue);
+      await vm.carregar();
+      expect((vm.state as MapaPronto).podeDesfazer, isFalse);
+    });
   });
 }
 

@@ -94,6 +94,12 @@ class MapaGuerra {
     ],
   );
 
+  /// Drops every arrow, keeping the pieces where they are.
+  MapaGuerra semSetas() => MapaGuerra(pecas: pecas);
+
+  /// Nothing placed and no arrows — the state a fresh reset leaves behind.
+  bool get vazio => pecas.isEmpty && setas.isEmpty;
+
   /// The positions whose player is still placed in some pt — the only ones
   /// ever drawn. A position for a player who left the formation is ignored.
   List<PosicaoPeca> posicionados(Set<String> colocados) =>

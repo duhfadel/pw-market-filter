@@ -112,6 +112,49 @@ void main() {
     expect(find.text('Bruno'), findsOneWidget);
   });
 
+  testWidgets('the action buttons reflect what can be done', (tester) async {
+    _registrar(
+      MapaGuerra()
+          .comPeca('a', 0.5, 0.5)
+          .comSeta(const SetaMapa(x1: 0, y1: 0, x2: 1, y2: 1)),
+    );
+    await tester.pumpWidget(const MaterialApp(home: MapaGuerraView()));
+    await tester.pumpAndSettle();
+
+    TextButton botao(String t) =>
+        tester.widget<TextButton>(find.widgetWithText(TextButton, t));
+    // Nothing done yet this session, so Desfazer is off; the seed has an
+    // arrow and a piece, so the other two are on.
+    expect(botao('Desfazer').onPressed, isNull);
+    expect(botao('Apagar setas').onPressed, isNotNull);
+    expect(botao('Resetar').onPressed, isNotNull);
+  });
+
+  testWidgets('Resetar asks first, then clears and becomes undoable', (
+    tester,
+  ) async {
+    _registrar(
+      MapaGuerra()
+          .comPeca('a', 0.5, 0.5)
+          .comSeta(const SetaMapa(x1: 0, y1: 0, x2: 1, y2: 1)),
+    );
+    await tester.pumpWidget(const MaterialApp(home: MapaGuerraView()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(TextButton, 'Resetar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Resetar o mapa?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(FilledButton, 'Resetar'));
+    await tester.pumpAndSettle();
+
+    TextButton botao(String t) =>
+        tester.widget<TextButton>(find.widgetWithText(TextButton, t));
+    // Empty now: no arrows to clear, and the reset itself can be undone.
+    expect(botao('Apagar setas').onPressed, isNull);
+    expect(botao('Desfazer').onPressed, isNotNull);
+  });
+
   testWidgets('with everyone placed the pool says all are on the map', (
     tester,
   ) async {

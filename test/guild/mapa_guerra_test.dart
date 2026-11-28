@@ -37,6 +37,18 @@ void main() {
       expect(m.podado({'a'}).pecas.map((p) => p.jogadorId), ['a']);
     });
 
+    test('semSetas drops arrows but keeps pieces; vazio reports empty', () {
+      final m = MapaGuerra()
+          .comPeca('a', 0.1, 0.1)
+          .comSeta(const SetaMapa(x1: 0, y1: 0, x2: 1, y2: 1));
+      final semSetas = m.semSetas();
+      expect(semSetas.setas, isEmpty);
+      expect(semSetas.pecas, hasLength(1));
+      expect(semSetas.vazio, isFalse);
+      expect(const MapaGuerra().vazio, isTrue);
+      expect(semSetas.semPeca('a').vazio, isTrue);
+    });
+
     test('round-trips through json', () {
       final m = MapaGuerra()
           .comPeca('a', 0.25, 0.75)

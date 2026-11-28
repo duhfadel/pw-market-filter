@@ -5,11 +5,13 @@ import '../../../../core/di/injection.dart';
 import '../../../../core/theme/pw_colors.dart';
 import '../../../../core/theme/pw_theme.dart';
 import '../../domain/guerra/grupo_guerra.dart';
+import '../../domain/guerra/mapa_guerra.dart';
 import '../../domain/jogador.dart';
 import 'mapa_estado.dart';
 import 'mapa_view_model.dart';
 import 'rotulos_guerra.dart';
 import 'widgets/peca_mapa.dart';
+import 'widgets/setas_painter.dart';
 
 const _corNeutra = '#9A93B8';
 
@@ -292,19 +294,69 @@ class _CaixaMapa extends StatefulWidget {
 class _CaixaMapaState extends State<_CaixaMapa> {
   final _boxKey = GlobalKey();
 
+  // The arrow being dragged right now, in fractions — null outside a drag.
+  Offset? _setaInicio;
+  Offset? _setaFim;
+
+  RenderBox get _box => _boxKey.currentContext!.findRenderObject() as RenderBox;
+
   Offset _fracDaGlobal(Offset global) {
-    final box = _boxKey.currentContext!.findRenderObject() as RenderBox;
-    final local = box.globalToLocal(global);
+    final local = _box.globalToLocal(global);
+    final s = _box.size;
     return Offset(
-      (local.dx / box.size.width).clamp(0.0, 1.0),
-      (local.dy / box.size.height).clamp(0.0, 1.0),
+      (local.dx / s.width).clamp(0.0, 1.0),
+      (local.dy / s.height).clamp(0.0, 1.0),
     );
+  }
+
+  void _terminarSeta(MapaGuerraViewModel vm) {
+    final a = _setaInicio;
+    final b = _setaFim;
+    setState(() {
+      _setaInicio = null;
+      _setaFim = null;
+    });
+    if (a == null || b == null) return;
+    final s = _box.size;
+    final dx = (a.dx - b.dx) * s.width;
+    final dy = (a.dy - b.dy) * s.height;
+    // Ignore a tap-sized drag — that is a delete, not an arrow.
+    if (dx * dx + dy * dy < 12 * 12) return;
+    vm.adicionarSeta(SetaMapa(x1: a.dx, y1: a.dy, x2: b.dx, y2: b.dy));
+  }
+
+  void _apagarPerto(Offset global, MapaGuerraViewModel vm, MapaGuerra mapa) {
+    final p = _box.globalToLocal(global);
+    final s = _box.size;
+    int? alvo;
+    var melhor = 14.0;
+    for (var i = 0; i < mapa.setas.length; i++) {
+      final a = Offset(mapa.setas[i].x1 * s.width, mapa.setas[i].y1 * s.height);
+      final b = Offset(mapa.setas[i].x2 * s.width, mapa.setas[i].y2 * s.height);
+      final d = _distPontoSegmento(p, a, b);
+      if (d < melhor) {
+        melhor = d;
+        alvo = i;
+      }
+    }
+    if (alvo != null) vm.apagarSeta(alvo);
+  }
+
+  double _distPontoSegmento(Offset p, Offset a, Offset b) {
+    final ab = b - a;
+    final t = ab.distanceSquared == 0
+        ? 0.0
+        : (((p - a).dx * ab.dx + (p - a).dy * ab.dy) / ab.distanceSquared)
+              .clamp(0.0, 1.0);
+    final proj = a + ab * t;
+    return (p - proj).distance;
   }
 
   @override
   Widget build(BuildContext context) {
     final state = widget.state;
     final vm = context.read<MapaGuerraViewModel>();
+    final modoSeta = state.modo == ModoMapa.seta;
     return AspectRatio(
       aspectRatio: 1024 / 770,
       child: ClipRRect(
@@ -323,7 +375,17 @@ class _CaixaMapaState extends State<_CaixaMapa> {
                 fit: StackFit.expand,
                 children: [
                   Image.asset('assets/images/mapa_tw.webp', fit: BoxFit.cover),
-                  // Setas: Task 6 encaixa o CustomPaint e a camada de gesto aqui.
+                  Positioned.fill(
+                    child: IgnorePointer(
+                      child: CustomPaint(
+                        painter: SetasPainter(
+                          state.mapa.setas,
+                          previewA: _setaInicio,
+                          previewB: _setaFim,
+                        ),
+                      ),
+                    ),
+                  ),
                   for (final p in state.mapa.posicionados(state.colocados))
                     if (state.porId[p.jogadorId] != null)
                       Positioned(
@@ -339,6 +401,26 @@ class _CaixaMapaState extends State<_CaixaMapa> {
                           onRemover: () => vm.tirarDoMapa(p.jogadorId),
                         ),
                       ),
+                  // The seta-mode gesture layer sits above everything: a pan
+                  // draws an arrow, a tap near one deletes it. Absent in move
+                  // mode, so tokens drag normally.
+                  if (modoSeta)
+                    Positioned.fill(
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.translucent,
+                        onPanStart: (d) => setState(() {
+                          final f = _fracDaGlobal(d.globalPosition);
+                          _setaInicio = f;
+                          _setaFim = f;
+                        }),
+                        onPanUpdate: (d) => setState(
+                          () => _setaFim = _fracDaGlobal(d.globalPosition),
+                        ),
+                        onPanEnd: (_) => _terminarSeta(vm),
+                        onTapUp: (d) =>
+                            _apagarPerto(d.globalPosition, vm, state.mapa),
+                      ),
+                    ),
                 ],
               );
             },

@@ -121,6 +121,35 @@ void main() {
     expect(find.text('Bruno'), findsOneWidget);
   });
 
+  testWidgets(
+    'typing an Atq ≥ minimum narrows the available list to the matching '
+    'jogadores',
+    (tester) async {
+      // No groups at all — both players sit in the pool, so the filter
+      // is the only thing that can separate them on screen.
+      _registrar(
+        _FakeFormacaoRepository(FormacaoGuerra(grupos: const [])),
+        _FakeJogadoresRepository(jogadores()),
+      );
+
+      await tester.pumpWidget(const MaterialApp(home: SalaGuerrasView()));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aaron'), findsOneWidget);
+      expect(find.text('Bruno'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('filtro_atk_min')),
+        '60',
+      );
+      await tester.pumpAndSettle();
+
+      // Aaron's 70 clears the bar; Bruno's 50 does not.
+      expect(find.text('Aaron'), findsOneWidget);
+      expect(find.text('Bruno'), findsNothing);
+    },
+  );
+
   testWidgets('tapping the crown toggles leadership and tints it', (
     tester,
   ) async {

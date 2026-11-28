@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/injection.dart';
 import '../../../../core/result/result.dart';
 import '../../../../core/theme/pw_colors.dart';
 import '../../../../core/theme/pw_theme.dart';
+import '../../../../core/widgets/game_icon.dart';
+import '../../../../market/ocupacoes.dart';
 import '../../domain/guerra/formacao_guerra.dart';
 import '../../domain/jogador.dart';
 import '../mensagens.dart';
@@ -208,12 +211,13 @@ class _Pronta extends StatelessWidget {
   Widget build(BuildContext context) {
     final jogadoresPorId = {for (final j in state.jogadores) j.id: j};
 
-    // `state.disponiveis` is the raw id list, sorted by nothing in
-    // particular — resolved and alphabetised here, on the screen, which is
-    // where "how the pool looks" belongs rather than in the model.
-    final disponiveis = [
-      for (final id in state.disponiveis) ?jogadoresPorId[id],
-    ]..sort((a, b) => a.nome.compareTo(b.nome));
+    // `state.disponiveisVisiveis` is the pool already narrowed by the
+    // drawer's own classe/atk/def filter — resolved and alphabetised here,
+    // on the screen, which is where "how the pool looks" belongs rather
+    // than in the model. `state.disponiveis` (the raw id list) would skip
+    // that filter entirely.
+    final disponiveis = [...state.disponiveisVisiveis]
+      ..sort((a, b) => a.nome.compareTo(b.nome));
 
     final filtro = busca.trim().toLowerCase();
     final filtrados = filtro.isEmpty
@@ -223,6 +227,7 @@ class _Pronta extends StatelessWidget {
               .toList();
 
     final esquerda = _Disponiveis(
+      state: state,
       jogadores: filtrados,
       total: disponiveis.length,
       controller: controller,
@@ -265,16 +270,38 @@ class _Pronta extends StatelessWidget {
 /// refuse, unlike a pt, which can be full.
 class _Disponiveis extends StatelessWidget {
   const _Disponiveis({
+    required this.state,
     required this.jogadores,
     required this.total,
     required this.controller,
     required this.onBuscaChange,
   });
 
+  final SalaPronta state;
   final List<Jogador> jogadores;
   final int total;
   final TextEditingController controller;
   final ValueChanged<String> onBuscaChange;
+
+  /// The classes actually present in the transcribed roster, in the
+  /// game's own order (`classesDoJogo`), with anything that order does not
+  /// know about — there should be none, but `classe` is free text typed by
+  /// hand — tacked on alphabetically at the end. The same derivation
+  /// `RosterView._classesPresentes` uses, so the class filter here never
+  /// offers a class nobody in this guild plays.
+  List<String> _classesPresentes() {
+    final presentes = <String>{
+      for (final j in state.jogadores)
+        if (j.classe != null) j.classe!,
+    };
+    final conhecidas = [
+      for (final c in classesDoJogo)
+        if (presentes.contains(c)) c,
+    ];
+    final desconhecidas = presentes.difference(conhecidas.toSet()).toList()
+      ..sort();
+    return [...conhecidas, ...desconhecidas];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -315,6 +342,11 @@ class _Disponiveis extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 10),
+              _FiltrosDisponiveis(
+                state: state,
+                classes: _classesPresentes(),
+              ),
+              const SizedBox(height: 10),
               if (jogadores.isEmpty)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 16),
@@ -338,6 +370,179 @@ class _Disponiveis extends StatelessWidget {
       },
     );
   }
+}
+
+/// Classe / Atq ≥ / Def ≥ over the pool. [SalaGuerrasViewModel.setFiltro]
+/// replaces its whole filter on every call rather than patching one field,
+/// so each control here passes the *other two*'s current value straight
+/// off [state] — never `null` by omission — alongside the one it just
+/// changed. `Wrap` for the classe chips and a `Row` of two `Expanded`
+/// fields for the numbers: neither can overflow a narrow phone, where this
+/// whole column stacks at full window width.
+class _FiltrosDisponiveis extends StatelessWidget {
+  const _FiltrosDisponiveis({required this.state, required this.classes});
+
+  final SalaPronta state;
+  final List<String> classes;
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.read<SalaGuerrasViewModel>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            _ChipClasseFiltro(
+              key: const Key('filtro_classe_todas'),
+              label: 'Todas',
+              selecionada: state.classe == null,
+              onTap: () => vm.setFiltro(
+                classe: null,
+                atkMin: state.atkMin,
+                defMin: state.defMin,
+              ),
+            ),
+            for (final classe in classes)
+              _ChipClasseFiltro(
+                key: ValueKey('filtro_classe_$classe'),
+                label: classe,
+                ocupacao: ocupacaoDaClasse[classe],
+                selecionada: state.classe == classe,
+                onTap: () => vm.setFiltro(
+                  classe: classe,
+                  atkMin: state.atkMin,
+                  defMin: state.defMin,
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: _CampoMinimo(
+                key: const Key('filtro_atk_min'),
+                label: 'Atq ≥',
+                value: state.atkMin,
+                onChanged: (v) => vm.setFiltro(
+                  classe: state.classe,
+                  atkMin: v,
+                  defMin: state.defMin,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: _CampoMinimo(
+                key: const Key('filtro_def_min'),
+                label: 'Def ≥',
+                value: state.defMin,
+                onChanged: (v) => vm.setFiltro(
+                  classe: state.classe,
+                  atkMin: state.atkMin,
+                  defMin: v,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One classe filter chip — a toggle with no local state of its own; the
+/// filter it represents lives in [SalaPronta.classe].
+class _ChipClasseFiltro extends StatelessWidget {
+  const _ChipClasseFiltro({
+    required this.label,
+    required this.selecionada,
+    required this.onTap,
+    this.ocupacao,
+    super.key,
+  });
+
+  final String label;
+  final bool selecionada;
+  final VoidCallback onTap;
+  final int? ocupacao;
+
+  @override
+  Widget build(BuildContext context) => FilterChip(
+    label: Text(label),
+    avatar: ocupacao != null ? ClassIcon(ocupacao!, size: 16) : null,
+    selected: selecionada,
+    onSelected: (_) => onTap(),
+    selectedColor: PWColors.violeta,
+    backgroundColor: PWColors.elevado,
+    labelStyle: TextStyle(
+      color: selecionada ? PWColors.papel : PWColors.textMuted,
+    ),
+  );
+}
+
+/// `Atq ≥` / `Def ≥` — a numeric field that survives a `BlocBuilder`
+/// rebuild without losing the caret. The same trap `NumberField` (the
+/// search feature's own version of this) documents: a controller built
+/// fresh from `value` on every rebuild would forget what the user just
+/// typed. Kept local here, rather than importing across features, since
+/// `guild` has no other reason to depend on `search`.
+class _CampoMinimo extends StatefulWidget {
+  const _CampoMinimo({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  /// `null` means "no minimum" — not the same as zero.
+  final int? value;
+  final ValueChanged<int?> onChanged;
+  final String label;
+
+  @override
+  State<_CampoMinimo> createState() => _CampoMinimoState();
+}
+
+class _CampoMinimoState extends State<_CampoMinimo> {
+  late final _controller = TextEditingController(
+    text: _textoPara(widget.value),
+  );
+
+  static String _textoPara(int? v) => v?.toString() ?? '';
+
+  @override
+  void didUpdateWidget(_CampoMinimo oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Compared against the parsed text, not the old widget, so the caret
+    // stays put while typing: `07` and `7` are the same value, and
+    // rewriting the field on every keystroke would jump it to the end.
+    final esperado = _textoPara(widget.value);
+    final naTela = _controller.text.isEmpty
+        ? null
+        : int.tryParse(_controller.text);
+    if (naTela != widget.value) _controller.text = esperado;
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TextField(
+    controller: _controller,
+    style: const TextStyle(color: PWColors.papel),
+    keyboardType: TextInputType.number,
+    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    decoration: InputDecoration(labelText: widget.label),
+    onChanged: (raw) =>
+        widget.onChanged(raw.isEmpty ? null : int.tryParse(raw)),
+  );
 }
 
 /// The right column: the tab bar, every pt visible under the active tab,

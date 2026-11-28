@@ -80,6 +80,24 @@ FormacaoGuerra _formacaoComUmGrupo({List<MembroGuerra> membros = const []}) =>
       grupos: [GrupoGuerra(nome: 'Pt 1', cor: '#56A8F5', membros: membros)],
     );
 
+/// A board with two explicit tabs, one empty group each — enough for the
+/// abas machinery to switch between and filter against.
+FormacaoGuerra _formacaoComDuasAbas() => FormacaoGuerra(
+  grupos: [
+    GrupoGuerra(nome: 'Pt 1', cor: '#56A8F5', aba: 'Guerra'),
+    GrupoGuerra(nome: 'Pt 2', cor: '#FF0000', aba: 'Reserva'),
+  ],
+  abas: const ['Guerra', 'Reserva'],
+);
+
+Jogador _jogadorComAtaque(String id, int? atk, {String? classe}) => Jogador(
+  id: id,
+  nome: 'Jogador $id',
+  status: 'transcrito',
+  classe: classe,
+  nivelAtaque: atk,
+);
+
 void main() {
   group('carregar', () {
     test(
@@ -290,5 +308,182 @@ void main() {
         await sub.cancel();
       },
     );
+  });
+
+  group('abas', () {
+    test('ptsVisiveis on the active tab shows only its own groups', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+
+      final s = vm.state as SalaPronta;
+      expect(s.abaAtiva, 'Guerra');
+      expect(s.ptsVisiveis.map((g) => g.nome), ['Pt 1']);
+    });
+
+    test('ptsVisiveis on todas shows every group regardless of tab', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+
+      vm.trocarAba(SalaGuerrasViewModel.todas);
+
+      final s = vm.state as SalaPronta;
+      expect(s.abaAtiva, SalaGuerrasViewModel.todas);
+      expect(s.ptsVisiveis.map((g) => g.nome), ['Pt 1', 'Pt 2']);
+    });
+
+    test('novaAba creates a tab and switches to it', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+
+      vm.novaAba('Bônus');
+
+      final s = vm.state as SalaPronta;
+      expect(s.formacao.abasEfetivas, ['Guerra', 'Reserva', 'Bônus']);
+      expect(s.abaAtiva, 'Bônus');
+    });
+
+    test('apagarAba drops the tab and falls back when it was active', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+      expect((vm.state as SalaPronta).abaAtiva, 'Guerra');
+
+      vm.apagarAba('Guerra');
+
+      final s = vm.state as SalaPronta;
+      expect(s.formacao.abasEfetivas, ['Reserva']);
+      expect(s.abaAtiva, 'Reserva');
+    });
+
+    test('renomearAba renames the tab and follows it when active', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+
+      vm.renomearAba('Guerra', 'Linha de frente');
+
+      final s = vm.state as SalaPronta;
+      expect(s.formacao.abasEfetivas, ['Linha de frente', 'Reserva']);
+      expect(s.abaAtiva, 'Linha de frente');
+    });
+
+    test('moverPtParaAba moves a single group to another tab', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+
+      vm.moverPtParaAba(0, 'Reserva');
+
+      final s = vm.state as SalaPronta;
+      expect(s.formacao.grupos[0].aba, 'Reserva');
+      expect(s.formacao.grupos[1].aba, 'Reserva');
+      // the tab list itself survives a group-level move untouched.
+      expect(s.formacao.abasEfetivas, ['Guerra', 'Reserva']);
+    });
+
+    test('novaPt lands the new group in the active tab', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+      vm.trocarAba('Reserva');
+
+      vm.novaPt();
+
+      final s = vm.state as SalaPronta;
+      expect(s.formacao.grupos.last.aba, 'Reserva');
+    });
+
+    test('novaPt lands in the first tab when todas is active', () async {
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComDuasAbas()),
+        _FakeJogadoresRepository(const []),
+      );
+      await vm.carregar();
+      vm.trocarAba(SalaGuerrasViewModel.todas);
+
+      vm.novaPt();
+
+      final s = vm.state as SalaPronta;
+      expect(s.formacao.grupos.last.aba, 'Guerra');
+    });
+  });
+
+  group('filtro', () {
+    test('setFiltro(atkMin:) narrows disponiveisVisiveis', () async {
+      final jogadores = [
+        _jogadorComAtaque('a', 300),
+        _jogadorComAtaque('b', 500),
+      ];
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComUmGrupo()),
+        _FakeJogadoresRepository(jogadores),
+      );
+      await vm.carregar();
+      expect(
+        (vm.state as SalaPronta).disponiveisVisiveis.map((j) => j.id),
+        unorderedEquals(['a', 'b']),
+      );
+
+      vm.setFiltro(atkMin: 400);
+
+      final s = vm.state as SalaPronta;
+      expect(s.disponiveisVisiveis.map((j) => j.id), ['b']);
+    });
+
+    test('setFiltro(classe:) narrows disponiveisVisiveis by class', () async {
+      final jogadores = [
+        _jogadorComAtaque('a', null, classe: 'Guerreiro'),
+        _jogadorComAtaque('b', null, classe: 'Mago'),
+      ];
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComUmGrupo()),
+        _FakeJogadoresRepository(jogadores),
+      );
+      await vm.carregar();
+
+      vm.setFiltro(classe: 'Mago');
+
+      final s = vm.state as SalaPronta;
+      expect(s.disponiveisVisiveis.map((j) => j.id), ['b']);
+    });
+
+    test('a later setFiltro call replaces the previous filter whole', () async {
+      final jogadores = [
+        _jogadorComAtaque('a', 300),
+        _jogadorComAtaque('b', 500),
+      ];
+      final vm = SalaGuerrasViewModel(
+        _FakeFormacaoRepository(_formacaoComUmGrupo()),
+        _FakeJogadoresRepository(jogadores),
+      );
+      await vm.carregar();
+
+      vm.setFiltro(atkMin: 400);
+      vm.setFiltro();
+
+      final s = vm.state as SalaPronta;
+      expect(s.atkMin, isNull);
+      expect(
+        s.disponiveisVisiveis.map((j) => j.id),
+        unorderedEquals(['a', 'b']),
+      );
+    });
   });
 }

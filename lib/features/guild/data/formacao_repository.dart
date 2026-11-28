@@ -26,11 +26,10 @@ class FormacaoRepository {
           .select('pts, salvo_em, salvo_por_email')
           .eq('id', 'atual')
           .maybeSingle();
-      final pts = (row?['pts'] as List?) ?? const [];
       final salvoEmRaw = row?['salvo_em'] as String?;
       return Success(
         FormacaoCarregada(
-          FormacaoGuerra.fromJson({'grupos': pts}),
+          FormacaoGuerra.deJsonb(row?['pts']),
           salvoEm: salvoEmRaw == null ? null : DateTime.parse(salvoEmRaw),
           salvoPorEmail: row?['salvo_por_email'] as String?,
         ),
@@ -51,7 +50,7 @@ class FormacaoRepository {
       final u = supa.auth.currentUser;
       await supa.from('formacao_guerra').upsert({
         'id': 'atual',
-        'pts': f.toJson()['grupos'],
+        'pts': f.paraJsonb(),
         'salvo_em': DateTime.now().toUtc().toIso8601String(),
         'salvo_por': u?.id,
         'salvo_por_email': u?.email,

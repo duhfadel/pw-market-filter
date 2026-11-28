@@ -89,16 +89,34 @@ void main() {
           membros: [MembroGuerra(jogadorId: 'j1', lider: true)],
         ),
       ],
+      abas: const ['Principal', 'Reserva'],
     );
 
-    // `salvar` writes `toJson()['grupos']` under the `pts` column;
-    // `carregar` reads it back as `FormacaoGuerra.fromJson({'grupos': pts})`.
-    final pts = original.toJson()['grupos'];
-    final restored = FormacaoGuerra.fromJson({'grupos': pts});
+    // `salvar` writes `f.paraJsonb()` under the `pts` column;
+    // `carregar` reads it back as `FormacaoGuerra.deJsonb(pts)`.
+    final pts = original.paraJsonb();
+    final restored = FormacaoGuerra.deJsonb(pts);
 
     expect(restored.grupos, hasLength(1));
     expect(restored.grupos.first.nome, 'Grupo 1');
     expect(restored.grupos.first.membros.single.jogadorId, 'j1');
     expect(restored.grupos.first.membros.single.lider, isTrue);
+    expect(restored.abas, ['Principal', 'Reserva']);
   });
+
+  test(
+    'FormacaoGuerra.deJsonb still loads a pts saved before abas existed',
+    () {
+      // The pre-abas column shape: a bare list of groups, no `abas` key.
+      final old = FormacaoGuerra(
+        grupos: [GrupoGuerra(nome: 'Grupo 1', cor: '#FF0000')],
+      ).toJson()['grupos'];
+
+      final restored = FormacaoGuerra.deJsonb(old);
+
+      expect(restored.grupos, hasLength(1));
+      expect(restored.grupos.first.nome, 'Grupo 1');
+      expect(restored.abasEfetivas, ['Principal']);
+    },
+  );
 }

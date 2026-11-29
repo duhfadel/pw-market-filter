@@ -101,12 +101,12 @@ void main() {
     expect(repo.criados, 1);
   });
 
-  test('a print over 512 KB is refused before any upload', () async {
+  test('a print over 2 MB is refused before any upload', () async {
     final repo = _FakeRepo([]);
     final vm = RosterViewModel(repo, _FakeFichasRepo(), Papel.admin);
     final ok = await vm.adicionar(
       Jogador(id: '', nome: 'A'),
-      print: Uint8List(512 * 1024 + 1),
+      print: Uint8List(2 * 1024 * 1024 + 1),
       nomeArquivo: 'big.png',
     );
     expect(ok, isFalse);

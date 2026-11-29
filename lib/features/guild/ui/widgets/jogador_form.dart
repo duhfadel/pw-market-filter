@@ -9,8 +9,8 @@ import '../escolher_imagem_io.dart'
 import '../imagem_escolhida.dart';
 import '../mensagens.dart';
 import '../roster_view_model.dart';
+import '../limite_print.dart';
 
-const int _limiteBytes = 512 * 1024;
 
 /// The "add a player" **and** "edit a player" dialog. **The print is the
 /// primary action** — the product's whole point is "staff attaches the
@@ -89,7 +89,7 @@ class _JogadorFormState extends State<JogadorForm> {
   String? _vazioParaNulo(String texto) =>
       texto.trim().isEmpty ? null : texto.trim();
 
-  bool get _printMuitoGrande => (_imagem?.bytes.length ?? 0) > _limiteBytes;
+  bool get _printMuitoGrande => (_imagem?.bytes.length ?? 0) > limitePrintBytes;
 
   Future<void> _anexarPrint() async {
     final img = await escolherImagem();
@@ -329,7 +329,7 @@ class _JogadorFormState extends State<JogadorForm> {
                 ),
                 if (_printMuitoGrande)
                   const Text(
-                    'máx. 512 KB',
+                    'máx. 2 MB',
                     style: TextStyle(color: PWColors.danger, fontSize: 12),
                   ),
               ],

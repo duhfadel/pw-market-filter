@@ -8,6 +8,7 @@ import '../domain/jogador.dart';
 import '../domain/papel.dart';
 import 'roster_filtro.dart';
 import 'roster_state.dart';
+import 'limite_print.dart';
 
 /// Audit columns a hand correction stamps on `jogadores` — never part of a
 /// ficha's `dados`, which only holds the character's own attributes.
@@ -20,8 +21,6 @@ class RosterViewModel extends Cubit<RosterState> {
   final FichasRepository _fichasRepo;
   final Papel _papel;
 
-  // 512 KB, the same cap the streamer art bucket already enforces.
-  static const int _limiteBytes = 512 * 1024;
 
   /// The search/filter/sort currently in force. It lives here and not in
   /// [RosterState] — it is a view concern over an already-loaded roster,
@@ -77,7 +76,7 @@ class RosterViewModel extends Cubit<RosterState> {
     String? nomeArquivo,
   }) async {
     if (!_papel.podeEditarJogadores) return false;
-    if (print != null && print.length > _limiteBytes) return false;
+    if (print != null && print.length > limitePrintBytes) return false;
     var dados = j;
     if (print != null) {
       final up = await _repo.subirPrint(print, nomeArquivo!);
@@ -129,7 +128,7 @@ class RosterViewModel extends Cubit<RosterState> {
     String nomeArquivo,
   ) async {
     if (!_papel.podeEditarJogadores) return false;
-    if (bytes.length > _limiteBytes) return false;
+    if (bytes.length > limitePrintBytes) return false;
     final up = await _repo.subirPrint(bytes, nomeArquivo);
     final caminho = up.fold((p) => p, (_) => null);
     if (caminho == null) return false;

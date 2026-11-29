@@ -21,13 +21,13 @@ import '../limite_print.dart';
 /// the rare case someone wants to type a couple of numbers by hand instead
 /// of waiting for the print to be read.
 ///
-/// [inicial] switches the dialog to **edit mode**: the name comes from the
-/// existing player and is locked, because editing corrects a sheet, it never
-/// re-targets it to a different character. Edit mode offers the same two
-/// escapes a correction can take — a fresh print (which re-queues the player
-/// as `pendente`, same id) or a hand correction of the few stats this form
-/// already carries (a direct `PATCH`, with no new print this round — see the
-/// spec's deferred decision on which fields that correction should cover).
+/// [inicial] switches the dialog to **edit mode**: the name and the profile
+/// fields (clã, cultivo, limite, nível, despertares) are all editable, since a
+/// correction never re-targets the player to another character — the id, not
+/// the name, is the identity. Edit mode offers the same two escapes a
+/// correction can take — a fresh print (which re-queues the player as
+/// `pendente`, same id) or a hand `PATCH` of only the fields that changed, no
+/// new print this round. The combat stats still come from the print.
 class JogadorForm extends StatefulWidget {
   const JogadorForm({required this.vm, this.inicial, super.key});
 
@@ -53,6 +53,9 @@ class _JogadorFormState extends State<JogadorForm> {
   final _nivelAtaque = TextEditingController();
   final _hp = TextEditingController();
   final _critico = TextEditingController();
+  final _cla = TextEditingController();
+  final _cultivo = TextEditingController();
+  final _despertares = TextEditingController();
 
   ImagemEscolhida? _imagem;
   bool _salvando = false;
@@ -71,6 +74,9 @@ class _JogadorFormState extends State<JogadorForm> {
       _nivelAtaque.text = j.nivelAtaque?.toString() ?? '';
       _hp.text = j.hp?.toString() ?? '';
       _critico.text = j.critico ?? '';
+      _cla.text = j.cla ?? '';
+      _cultivo.text = j.cultivo ?? '';
+      _despertares.text = j.despertares?.toString() ?? '';
     }
   }
 
@@ -83,6 +89,9 @@ class _JogadorFormState extends State<JogadorForm> {
     _nivelAtaque.dispose();
     _hp.dispose();
     _critico.dispose();
+    _cla.dispose();
+    _cultivo.dispose();
+    _despertares.dispose();
     super.dispose();
   }
 
@@ -120,8 +129,11 @@ class _JogadorFormState extends State<JogadorForm> {
       id: '',
       nome: _nome.text.trim(),
       classe: _vazioParaNulo(_classe.text),
+      cla: _vazioParaNulo(_cla.text),
+      cultivo: _vazioParaNulo(_cultivo.text),
       limite: _vazioParaNulo(_limite.text),
       nivel: int.tryParse(_nivel.text.trim()),
+      despertares: int.tryParse(_despertares.text.trim()),
       nivelAtaque: int.tryParse(_nivelAtaque.text.trim()),
       hp: int.tryParse(_hp.text.trim()),
       critico: _vazioParaNulo(_critico.text),
@@ -168,9 +180,17 @@ class _JogadorFormState extends State<JogadorForm> {
       if (novo != antigo) m[chave] = novo;
     }
 
+    comparar('nome', _nome.text.trim(), inicial.nome);
     comparar('classe', _vazioParaNulo(_classe.text), inicial.classe);
+    comparar('cla', _vazioParaNulo(_cla.text), inicial.cla);
+    comparar('cultivo', _vazioParaNulo(_cultivo.text), inicial.cultivo);
     comparar('limite', _vazioParaNulo(_limite.text), inicial.limite);
     comparar('nivel', int.tryParse(_nivel.text.trim()), inicial.nivel);
+    comparar(
+      'despertares',
+      int.tryParse(_despertares.text.trim()),
+      inicial.despertares,
+    );
     comparar(
       'nivel_ataque',
       int.tryParse(_nivelAtaque.text.trim()),
@@ -236,6 +256,14 @@ class _JogadorFormState extends State<JogadorForm> {
       decoration: const InputDecoration(labelText: 'Classe'),
     ),
     TextFormField(
+      controller: _cla,
+      decoration: const InputDecoration(labelText: 'Clã'),
+    ),
+    TextFormField(
+      controller: _cultivo,
+      decoration: const InputDecoration(labelText: 'Cultivo'),
+    ),
+    TextFormField(
       controller: _limite,
       decoration: const InputDecoration(labelText: 'Limite'),
     ),
@@ -243,6 +271,11 @@ class _JogadorFormState extends State<JogadorForm> {
       controller: _nivel,
       keyboardType: TextInputType.number,
       decoration: const InputDecoration(labelText: 'Nível'),
+    ),
+    TextFormField(
+      controller: _despertares,
+      keyboardType: TextInputType.number,
+      decoration: const InputDecoration(labelText: 'Despertares'),
     ),
     TextFormField(
       controller: _nivelAtaque,
@@ -279,16 +312,12 @@ class _JogadorFormState extends State<JogadorForm> {
                 key: const Key('campo_nome'),
                 controller: _nome,
                 autofocus: !_editando,
-                readOnly: _editando,
                 decoration: InputDecoration(
                   labelText: 'Nome *',
                   helperText: _editando
-                      ? 'Editar não troca o personagem.'
+                      ? 'Corrige o nome; o personagem é o mesmo.'
                       : null,
                 ),
-                style: _editando
-                    ? const TextStyle(color: PWColors.textMuted)
-                    : null,
                 validator: (v) =>
                     (v == null || v.trim().isEmpty) ? 'Obrigatório' : null,
               ),

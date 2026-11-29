@@ -39,16 +39,20 @@ class _FakeRepo implements JogadoresRepository {
     String nomeArquivo,
   ) async => Success(nomeArquivo);
 
+  Map<String, dynamic>? editouCampos;
+
   @override
-  Future<Result<void>> editar(String id, Map<String, dynamic> campos) async =>
-      const Success<void>(null);
+  Future<Result<void>> editar(String id, Map<String, dynamic> campos) async {
+    editouCampos = campos;
+    return const Success<void>(null);
+  }
 }
 
-/// Edit mode must never let the dialog double as a way to re-target an
-/// existing row to a different character — the name is what says which
-/// player this is, so it comes in preset and locked.
+/// Edit mode preloads the name from the player being edited and now lets it
+/// be corrected — a typo fix like `mozaum` → `Mozaum`. It never re-targets the
+/// player to another character, because the id, not the name, is the identity.
 void main() {
-  testWidgets('edit mode shows the current name preset and fixed', (
+  testWidgets('edit mode shows the current name preset and editable', (
     tester,
   ) async {
     final vm = RosterViewModel(_FakeRepo([]), _FakeFichasRepo(), Papel.admin);
@@ -67,16 +71,41 @@ void main() {
     expect(find.text('mozaum'), findsOneWidget);
     expect(find.text('Editar jogador'), findsOneWidget);
 
-    // And it cannot be changed to pick a different character: the field is
-    // read-only, so typing into it has no effect at all.
-    await tester.enterText(
-      find.byKey(const Key('campo_nome')),
-      'outro personagem',
-    );
+    // And it can be corrected — the field is editable, so a typo fix sticks.
+    await tester.enterText(find.byKey(const Key('campo_nome')), 'Mozaum');
     await tester.pump();
 
-    expect(find.text('mozaum'), findsOneWidget);
-    expect(find.text('outro personagem'), findsNothing);
+    expect(find.text('Mozaum'), findsOneWidget);
+    expect(find.text('mozaum'), findsNothing);
+  });
+
+  testWidgets('edit mode preloads the profile fields and lets them change', (
+    tester,
+  ) async {
+    final vm = RosterViewModel(_FakeRepo([]), _FakeFichasRepo(), Papel.admin);
+    final jogador = Jogador(
+      id: '42',
+      nome: 'mozaum',
+      classe: 'Retalhador',
+      cla: 'VelhoCla',
+      cultivo: 'Alma Celestial',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: Scaffold(body: JogadorForm(vm: vm, inicial: jogador))),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('VelhoCla'), findsOneWidget);
+    expect(find.text('Alma Celestial'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'Clã'),
+      'NovoCla',
+    );
+    await tester.pump();
+    expect(find.text('NovoCla'), findsOneWidget);
+    expect(find.text('VelhoCla'), findsNothing);
   });
 
   testWidgets('add mode (no inicial) still shows the empty, editable form', (

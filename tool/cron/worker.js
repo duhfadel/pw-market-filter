@@ -94,6 +94,8 @@ const JANELA_DAS_NOVIDADES = 20;
 const SUPABASE = 'https://yadfbwsolmkcaylbxviw.supabase.co/rest/v1';
 const SUPABASE_KEY = 'sb_publishable_D2hgezeh5BbZVpt_QLeXwg_FowKweu2';
 const SUPABASE_STORAGE = 'https://yadfbwsolmkcaylbxviw.supabase.co/storage/v1';
+const SUPABASE_AUTH = 'https://yadfbwsolmkcaylbxviw.supabase.co/auth/v1';
+const PAPEIS_VALIDOS = new Set(['admin', 'staff_editor', 'staff_basico', 'sala_guerras']);
 const BUCKET_PRINTS = 'prints';
 
 // Uma rodada parada na fila por mais tempo que isto está travada, não ocupada.
@@ -112,6 +114,8 @@ export default {
   // sem porta nenhuma; este `fetch` atende só a transcrição e 404 em tudo o
   // mais, por isso abrir o `workers.dev` não expõe a coleta.
   async fetch(request, env, _ctx) {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/staff')) return atenderStaff(request, env);
     return atenderTranscricao(request, env);
   },
 
@@ -1240,6 +1244,161 @@ async function atenderTranscricao(request, env) {
   }
 
   return new Response('metodo ou rota nao permitidos', { status: 405 });
+}
+
+// CORS para o painel (navegador, origem do site). As portas /transcricao sao
+// chamadas por curl e nao precisam disto; /staff e chamada do browser.
+function corsStaff(extra) {
+  return {
+    'Access-Control-Allow-Origin': 'https://portalpw.net',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'authorization, content-type',
+    ...(extra || {}),
+  };
+}
+
+// Administracao da staff, chamada pela tela Staff (so admin). A chave de
+// servico nunca sai daqui: o painel manda o JWT do admin logado, este handler
+// o valida e confere `perfis.papel='admin'` antes de qualquer acao. Trilhos:
+// ninguem rebaixa/desativa a si mesmo, e nunca se fica sem admin.
+async function atenderStaff(request, env) {
+  const url = new URL(request.url);
+  const resp = (corpo, status = 200) =>
+    new Response(JSON.stringify(corpo), {
+      status,
+      headers: { 'Content-Type': 'application/json', ...corsStaff() },
+    });
+  if (request.method === 'OPTIONS') {
+    return new Response(null, { status: 204, headers: corsStaff() });
+  }
+  const EH_UUID =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // 1) valida o JWT do chamador e confirma admin.
+  const auth = request.headers.get('Authorization') || '';
+  const token = auth.startsWith('Bearer ') ? auth.slice(7) : '';
+  if (!token) return resp({ erro: 'sem token' }, 401);
+  const ru = await fetch(`${SUPABASE_AUTH}/user`, {
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${token}` },
+  });
+  if (!ru.ok) return resp({ erro: 'token invalido' }, 401);
+  const quem = await ru.json();
+  const uid = quem && quem.id;
+  if (typeof uid !== 'string' || !EH_UUID.test(uid)) {
+    return resp({ erro: 'token invalido' }, 401);
+  }
+  const rp = await supabase(env, `/perfis?id=eq.${uid}&select=papel`);
+  const [perfil] = rp.ok ? await rp.json() : [];
+  if (!perfil || perfil.papel !== 'admin') {
+    return resp({ erro: 'nao autorizado' }, 403);
+  }
+
+  const adminUser = (id, body) =>
+    fetch(`${SUPABASE_AUTH}/admin/users/${id}`, {
+      method: 'PUT',
+      headers: {
+        apikey: env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    });
+  const contarAdmins = async () => {
+    const r = await supabase(env, `/perfis?papel=eq.admin&select=id`);
+    return (r.ok ? await r.json() : []).length;
+  };
+  const ehUltimoAdmin = async (id) => {
+    const r = await supabase(env, `/perfis?id=eq.${id}&select=papel`);
+    const [p] = r.ok ? await r.json() : [];
+    return p && p.papel === 'admin' && (await contarAdmins()) <= 1;
+  };
+
+  // GET /staff/lista
+  if (request.method === 'GET' && url.pathname === '/staff/lista') {
+    const ra = await fetch(`${SUPABASE_AUTH}/admin/users?per_page=100`, {
+      headers: {
+        apikey: env.SUPABASE_SERVICE_KEY,
+        Authorization: `Bearer ${env.SUPABASE_SERVICE_KEY}`,
+      },
+    });
+    if (!ra.ok) return resp({ erro: 'erro ao listar' }, 502);
+    const corpo = await ra.json();
+    const users = corpo.users || [];
+    const rpp = await supabase(env, `/perfis?select=id,papel`);
+    const perfis = rpp.ok ? await rpp.json() : [];
+    const papelDe = Object.fromEntries(perfis.map((p) => [p.id, p.papel]));
+    const agora = Date.now();
+    const lista = users.map((u) => ({
+      id: u.id,
+      login: u.email,
+      papel: papelDe[u.id] || null,
+      desativado: !!u.banned_until && new Date(u.banned_until).getTime() > agora,
+      eu: u.id === uid,
+    }));
+    return resp(lista);
+  }
+
+  // corpo dos POST
+  let body = {};
+  if (request.method === 'POST') {
+    try {
+      body = await request.json();
+    } catch (_) {
+      return resp({ erro: 'corpo invalido' }, 400);
+    }
+  }
+  const alvo = body && body.id;
+  const alvoOk = typeof alvo === 'string' && EH_UUID.test(alvo);
+
+  // POST /staff/papel  { id, papel }
+  if (request.method === 'POST' && url.pathname === '/staff/papel') {
+    if (!alvoOk || !PAPEIS_VALIDOS.has(body.papel)) {
+      return resp({ erro: 'dados invalidos' }, 400);
+    }
+    if (body.papel !== 'admin') {
+      if (alvo === uid) return resp({ erro: 'nao pode rebaixar a si mesmo' }, 400);
+      if (await ehUltimoAdmin(alvo)) {
+        return resp({ erro: 'precisa de ao menos um admin' }, 400);
+      }
+    }
+    const up = await supabase(env, `/perfis?id=eq.${alvo}`, {
+      method: 'PATCH',
+      prefer: 'return=minimal',
+      body: { papel: body.papel },
+    });
+    if (!up.ok) return resp({ erro: 'erro ao mudar papel' }, 502);
+    return resp({ ok: true });
+  }
+
+  // POST /staff/senha  { id, senha }
+  if (request.method === 'POST' && url.pathname === '/staff/senha') {
+    if (!alvoOk || typeof body.senha !== 'string' || body.senha.length < 6) {
+      return resp({ erro: 'senha invalida (min 6)' }, 400);
+    }
+    const r = await adminUser(alvo, { password: body.senha });
+    if (!r.ok) return resp({ erro: 'erro ao trocar senha' }, 502);
+    return resp({ ok: true });
+  }
+
+  // POST /staff/ativo  { id, ativo }
+  if (request.method === 'POST' && url.pathname === '/staff/ativo') {
+    if (!alvoOk || typeof body.ativo !== 'boolean') {
+      return resp({ erro: 'dados invalidos' }, 400);
+    }
+    if (!body.ativo) {
+      if (alvo === uid) return resp({ erro: 'nao pode desativar a si mesmo' }, 400);
+      if (await ehUltimoAdmin(alvo)) {
+        return resp({ erro: 'precisa de ao menos um admin' }, 400);
+      }
+    }
+    const r = await adminUser(alvo, {
+      ban_duration: body.ativo ? 'none' : '876000h',
+    });
+    if (!r.ok) return resp({ erro: 'erro ao mudar estado' }, 502);
+    return resp({ ok: true });
+  }
+
+  return resp({ erro: 'nao encontrado' }, 404);
 }
 
 // Um link assinado e curto (10 min) para um print do bucket privado, feito com

@@ -12,13 +12,15 @@ enum SecaoGuild {
   jogadores,
   salaGuerras,
   mapaGuerra,
-  financeiro;
+  financeiro,
+  staff;
 
   String get rotulo => switch (this) {
     SecaoGuild.jogadores => 'Jogadores',
     SecaoGuild.salaGuerras => 'Sala de Guerras',
     SecaoGuild.mapaGuerra => 'Mapa de Guerra',
     SecaoGuild.financeiro => 'Financeiro',
+    SecaoGuild.staff => 'Staff',
   };
 
   String get subtitulo => switch (this) {
@@ -27,6 +29,7 @@ enum SecaoGuild {
     SecaoGuild.mapaGuerra =>
       'Posiciona as pts no mapa e planeja os ataques',
     SecaoGuild.financeiro => 'Saldo, lançamentos e o gasto fixo mensal',
+    SecaoGuild.staff => 'Logins, cargos e senhas da equipe',
   };
 
   IconData get icone => switch (this) {
@@ -34,6 +37,7 @@ enum SecaoGuild {
     SecaoGuild.salaGuerras => Icons.shield,
     SecaoGuild.mapaGuerra => Icons.map,
     SecaoGuild.financeiro => Icons.account_balance_wallet,
+    SecaoGuild.staff => Icons.manage_accounts,
   };
 
   /// Whether this section is built. All three are now — `financeiro` was
@@ -53,5 +57,7 @@ enum SecaoGuild {
     // server (RLS via papel_do) is what gates writes.
     SecaoGuild.mapaGuerra => true,
     SecaoGuild.financeiro => papel == Papel.admin || papel == Papel.staffEditor,
+    // Só o admin administra a staff (trocar senha, cargo, desativar).
+    SecaoGuild.staff => papel == Papel.admin,
   };
 }

@@ -9,6 +9,7 @@ import 'financeiro/fin_view.dart';
 import 'guerra/mapa_guerra_view.dart';
 import 'guerra/sala_view.dart';
 import 'roster_view.dart';
+import 'staff/staff_view.dart';
 
 /// `/newageguild`'s menu-hub: one card per [SecaoGuild] the signed-in [papel]
 /// may see. All three — *Jogadores*, *Sala de Guerras* and *Financeiro* —
@@ -124,6 +125,10 @@ class _CartaoSecao extends StatelessWidget {
         Navigator.of(
           context,
         ).push(MaterialPageRoute(builder: (_) => const FinanceiroView()));
+      case SecaoGuild.staff:
+        Navigator.of(
+          context,
+        ).push(MaterialPageRoute(builder: (_) => const StaffView()));
     }
   }
 

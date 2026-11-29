@@ -137,6 +137,7 @@ void main() {
     expect(find.text('Sala de Guerras'), findsOneWidget);
     expect(find.text('Mapa de Guerra'), findsOneWidget);
     expect(find.text('Financeiro'), findsOneWidget);
+    expect(find.text('Staff'), findsOneWidget);
   });
 
   testWidgets(
@@ -147,6 +148,7 @@ void main() {
       expect(find.text('Jogadores'), findsOneWidget);
       expect(find.text('Sala de Guerras'), findsOneWidget);
       expect(find.text('Financeiro'), findsNothing);
+      expect(find.text('Staff'), findsNothing);
     },
   );
 

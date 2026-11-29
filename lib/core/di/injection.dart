@@ -5,9 +5,11 @@ import '../../features/guild/data/financeiro_repository.dart';
 import '../../features/guild/data/fichas_repository.dart';
 import '../../features/guild/data/formacao_repository.dart';
 import '../../features/guild/data/mapa_repository.dart';
+import '../../features/guild/data/staff_repository.dart';
 import '../../features/guild/data/jogadores_repository.dart';
 import '../../features/guild/ui/financeiro/fin_view_model.dart';
 import '../../features/guild/ui/guerra/mapa_view_model.dart';
+import '../../features/guild/ui/staff/staff_view_model.dart';
 import '../../features/guild/ui/guerra/sala_view_model.dart';
 import '../../features/home/data/ao_vivo_repository.dart';
 import '../../features/home/ui/ao_vivo_view_model.dart';
@@ -62,6 +64,7 @@ void configureDependencies() {
     ..registerLazySingleton<FichasRepository>(FichasRepository.new)
     ..registerLazySingleton<FormacaoRepository>(FormacaoRepository.new)
     ..registerLazySingleton<MapaRepository>(MapaRepository.new)
+    ..registerLazySingleton<StaffRepository>(StaffRepository.new)
     ..registerLazySingleton<FinanceiroRepository>(FinanceiroRepository.new)
     ..registerFactory<SearchViewModel>(
       () => SearchViewModel(getIt<IndexRepository>()),
@@ -120,5 +123,8 @@ void configureDependencies() {
         getIt<FinanceiroRepository>(),
         getIt<JogadoresRepository>(),
       ),
+    )
+    ..registerFactory<StaffViewModel>(
+      () => StaffViewModel(getIt<StaffRepository>()),
     );
 }

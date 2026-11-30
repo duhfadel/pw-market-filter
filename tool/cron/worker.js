@@ -874,8 +874,20 @@ async function procurarVideosDeGuerra(env) {
     }
   }
 
+  // **O aviso dos vídeos novos sai ANTES da varredura de mortos, de
+  // propósito.** A varredura faz um `oembed` por vídeo visível, e no Workers
+  // Free são 50 subrequisições por execução: com 15 feeds + 15 `visto_em`,
+  // varrer dezenas de vídeos estourava o teto no meio, e o POST do Discord —
+  // que vinha depois — nunca saía. O `visto_em`, escrito cedo no loop dos
+  // feeds, dizia "rodou" enquanto nenhum aviso chegava. Mandando o aviso
+  // primeiro, ele nunca depende do pedaço caro.
+  await avisarNovos(env, novos, mudos);
   const mortos = await procurarVideosMortos(env);
-  await contarOsVideos(env, novos, mortos, mudos);
+  await avisarMortos(env, mortos);
+
+  if (novos.length === 0 && mortos.length === 0 && mudos.length === 0) {
+    console.log('vídeos de guerra: nada novo, nada morto.');
+  }
 }
 
 // Os vídeos visíveis que o YouTube já não serve.
@@ -884,15 +896,34 @@ async function procurarVideosDeGuerra(env) {
 // vídeo morreu, e marcar como ausente o que apenas não respondeu seria
 // transformar um problema de rede numa afirmação falsa — a mesma regra que a
 // Twitch já segue aqui.
+// Quantos vídeos visíveis a varredura checa por rodada. Cada `videoExiste` é
+// um `oembed`, e o Workers Free corta em 50 subrequisições por execução — com
+// 2 leituras + 15 feeds + 15 `visto_em` + 1 select + os POST de Discord já vão
+// ~34, então a fatia tem de caber no que sobra, com margem para os PATCH dos
+// que estiverem mortos. Seis roda por todos os ~65 em ~11 dias, e um vídeo
+// apagado não é urgência.
+const MORTOS_POR_RODADA = 6;
+
 async function procurarVideosMortos(env) {
   const resposta = await supabase(
     env,
-    '/videos?select=id,youtube,personagem,data&visivel=is.true',
+    '/videos?select=id,youtube,personagem,data&visivel=is.true&order=id.asc',
   );
   if (!resposta.ok) return [];
+  const visiveis = await resposta.json();
+  if (visiveis.length === 0) return [];
+
+  // Uma fatia rotativa pela data: o dia escolhe a janela, e ao longo de
+  // `ceil(total / MORTOS_POR_RODADA)` dias todos são checados. Sem isto, a
+  // varredura inteira estourava o teto de subrequisições e levava o aviso dos
+  // vídeos novos junto.
+  const janelas = Math.ceil(visiveis.length / MORTOS_POR_RODADA);
+  const offset =
+    (Math.floor(Date.now() / 86400000) % janelas) * MORTOS_POR_RODADA;
+  const fatia = visiveis.slice(offset, offset + MORTOS_POR_RODADA);
 
   const mortos = [];
-  for (const v of await resposta.json()) {
+  for (const v of fatia) {
     const existe = await videoExiste(v.youtube);
     if (existe !== false) continue;
     const escondido = await supabase(env, `/videos?id=eq.${v.id}`, {
@@ -1023,11 +1054,11 @@ async function marcarCanalVisto(env, canal) {
   });
 }
 
-async function contarOsVideos(env, novos, mortos, mudos) {
-  if (novos.length === 0 && mortos.length === 0 && mudos.length === 0) {
-    console.log('vídeos de guerra: nada novo, nada morto.');
-    return;
-  }
+// O aviso dos vídeos novos (e dos canais sem resposta), enviado ANTES da
+// varredura de mortos para não depender do seu custo de subrequisições.
+// Silencioso quando não há nada a dizer.
+async function avisarNovos(env, novos, mudos) {
+  if (novos.length === 0 && mudos.length === 0) return;
 
   const linhas = [];
 
@@ -1054,23 +1085,37 @@ async function contarOsVideos(env, novos, mortos, mudos) {
     linhas.push('🗡️ parece TW · ➖ parece NW, GVG, Soldo ou outra coisa');
   }
 
-  if (mortos.length > 0) {
-    linhas.push(`\n💀 **${mortos.length} vídeo(s) do site deixaram de existir**`);
-    for (const v of mortos.slice(0, 8)) {
-      linhas.push(
-        `• ${v.personagem} · ${v.data} · \`${v.youtube}\`` +
-          (v.escondido ? ' — escondido' : ' — **não deu para esconder**'),
-      );
-    }
-  }
-
   if (mudos.length > 0) {
-    linhas.push(`\n🔇 Sem resposta: ${mudos.join(', ')}`);
+    linhas.push(
+      `${novos.length > 0 ? '\n' : ''}🔇 Sem resposta: ${mudos.join(', ')}`,
+    );
   }
 
-  const texto = linhas.join('\n');
-  console.log(texto);
+  await postarAlerta(env, linhas.join('\n'));
+}
 
+// O relatório dos vídeos que o YouTube já não serve, enviado depois da
+// varredura. Separado do aviso dos novos de propósito: é a parte cara, e um
+// problema aqui não pode levar o aviso dos novos junto.
+async function avisarMortos(env, mortos) {
+  if (mortos.length === 0) return;
+
+  const linhas = [
+    `💀 **${mortos.length} vídeo(s) do site deixaram de existir**`,
+  ];
+  for (const v of mortos.slice(0, 8)) {
+    linhas.push(
+      `• ${v.personagem} · ${v.data} · \`${v.youtube}\`` +
+        (v.escondido ? ' — escondido' : ' — **não deu para esconder**'),
+    );
+  }
+
+  await postarAlerta(env, linhas.join('\n'));
+}
+
+// O POST no webhook de alertas, partilhado pelos dois avisos acima.
+async function postarAlerta(env, texto) {
+  console.log(texto);
   if (!env.DISCORD_ALERTAS) {
     console.error('sem DISCORD_ALERTAS: aviso dos vídeos ficou só no log.');
     return;
@@ -1248,9 +1293,14 @@ async function atenderTranscricao(request, env) {
 
 // CORS para o painel (navegador, origem do site). As portas /transcricao sao
 // chamadas por curl e nao precisam disto; /staff e chamada do browser.
-function corsStaff(extra) {
+function corsStaff(request, extra) {
+  // Espelha a origem do pedido. A seguranca do endpoint e o JWT de admin, nao
+  // o CORS — nao ha cookies nem credenciais aqui, entao devolver a propria
+  // origem e seguro e evita o descasamento www/sem-www que barrava o painel.
+  const o = (request && request.headers.get('Origin')) || '*';
   return {
-    'Access-Control-Allow-Origin': 'https://portalpw.net',
+    'Access-Control-Allow-Origin': o,
+    Vary: 'Origin',
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'authorization, content-type',
     ...(extra || {}),
@@ -1266,10 +1316,10 @@ async function atenderStaff(request, env) {
   const resp = (corpo, status = 200) =>
     new Response(JSON.stringify(corpo), {
       status,
-      headers: { 'Content-Type': 'application/json', ...corsStaff() },
+      headers: { 'Content-Type': 'application/json', ...corsStaff(request) },
     });
   if (request.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsStaff() });
+    return new Response(null, { status: 204, headers: corsStaff(request) });
   }
   const EH_UUID =
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

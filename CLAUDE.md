@@ -379,6 +379,32 @@ varrem-se todos os candidatos e fica o primeiro que cai perto do upload. O
 mesmo teste apanha o «31.11.2026» que o Sombrão escreveu: 31 de Novembro não
 existe.
 
+**O aviso morreu em silêncio quando a tabela passou do teto do plano Free, e o
+`visto_em` escrito cedo mascarou a falha.** Descoberto a 30/11/2026: três TWs
+de 28/11 foram inseridas à mão porque nenhum aviso chegou ao Discord — e o job
+tinha rodado. O **Workers Free corta em 50 subrequisições por execução**, e o
+job fazia ~99: duas leituras, 15 feeds, 15 `visto_em`, **um `oembed` por vídeo
+visível** na varredura de mortos (65 deles), e o POST no fim. Estourava no meio
+da varredura, e o `marcarCanalVisto` — escrito logo no loop dos feeds, muito
+antes — já tinha gravado «rodei». A lição transferível: **um carimbo de "rodei"
+posto antes do trabalho que importa esconde a falha desse trabalho**, a mesma
+forma do `visto_em` do Twitch e do carimbo da coleta, aqui a morder o aviso em
+vez do dado.
+
+**E já funcionou, o que é o pior caso.** O custo da varredura é um `oembed` por
+vídeo visível, portanto cresce a cada guerra cadastrada: com ~15 vídeos raspava
+as 50, e ao passar disso quebrou sozinho, sem erro na tela e sem ninguém tocar
+no código — a mesma forma da conta contra o `timeout` da coleta, um teto que o
+próprio acervo empurra para cima com o tempo.
+
+Duas correções, a 30/11: **o aviso dos novos sai antes da varredura** (nunca
+depende do pedaço caro, e o POST deixou de ser a 99ª subrequisição para ser a
+~33ª), e a varredura checa só uma **fatia rotativa de `MORTOS_POR_RODADA`**
+(seis) por rodada, cobrindo os ~65 em ~11 dias — um vídeo apagado não é
+urgência. A conta nova cabe em ~40 num dia de TW e ~47 no pior caso; tem de ser
+refeita se um terceiro mercado dobrar os canais ou o acervo visível crescer
+muito, que é o mesmo aviso que o `timeout` da coleta já carrega.
+
 #### The streamers: a third table, and the Worker as the only writer
 
 `canais_twitch (canal, nome, ativo, ao_vivo, titulo, jogo, espectadores,

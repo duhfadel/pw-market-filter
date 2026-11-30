@@ -164,6 +164,21 @@ final guias = <Guia>[
     publicado: DateTime.utc(2026, 10, 5),
     noApp: true,
   ),
+  // **Novo a 30/11/2026, e entra abaixo da vista curta de propósito.** A
+  // secção corta em seis e os seis de cima são escolha do dono (as multi
+  // contas fecham a lista por serem o único *todas as versões*). Um guia
+  // novo que entrasse à vista empurraria uma dessas escolhas sem ela querer
+  // — promovê-lo à vista curta é decisão do dono, não efeito de o publicar.
+  Guia(
+    titulo: 'Mausoléu Sussurrante',
+    linha:
+        'O que fazer em cada uma das mecânicas e como vencer cada chefe da '
+        'instância Celestial — que sorteia o que você enfrenta a cada '
+        'entrada.',
+    endereco: '/guias/mausoleu',
+    publicado: DateTime.utc(2026, 11, 30),
+    versoes: const {'1.8.7'},
+  ),
   // **Fora da vista curta desde 25/11/2026**, quando as Anedotas do Céu
   // entraram: a secção corta em seis, e o guia novo tomou o lugar que era
   // deste. Continua na lista inteira e na porta *ver todos* — ver a nota do

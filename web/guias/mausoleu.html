@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Mausoléu Sussurrante: as mecânicas e os chefes — Portal PW</title>
+  <meta name="description"
+        content="As 8 mecânicas e os 8 chefes do Mausoléu Sussurrante (The Classic PW 1.8.7), passo a passo: a dança, as lanternas, o labirinto — e os chefes, com teto de dano e anti-APS.">
+
+  <link rel="canonical" href="https://portalpw.net/guias/mausoleu">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Portal PW">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Mausoléu Sussurrante: as mecânicas e os chefes">
+  <meta property="og:description" content="As 8 mecânicas e os 8 chefes da instância Celestial, passo a passo — a dança, as lanternas, o labirinto, e os chefes com teto de dano e anti-APS.">
+  <meta property="og:url" content="https://portalpw.net/guias/mausoleu">
+  <meta property="og:image" content="https://portalpw.net/og-v2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+  <link rel="stylesheet" href="estilo.css">
+
+  <style>
+    /* A mesma paleta do site, com os nomes que este componente usa. */
+    :root{ --raised:var(--surface-raised); --muted:var(--text-muted); --hk:#E8707C; }
+    .serif{font-family:Georgia,"Times New Roman",serif; letter-spacing:.3px}
+    .intro{background:var(--surface); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:10px; padding:16px 18px; margin:0 0 14px; font-size:1.02rem}
+    .intro p{margin:0}
+    .intro b{color:#fff}
+    .nota{display:flex; gap:10px; align-items:flex-start; color:var(--muted); font-size:.9rem; font-style:italic; margin:0 0 26px; padding:0 4px}
+    .nota .ic{font-style:normal; flex:none}
+    .entrada{background:var(--raised); border:1px solid var(--border); border-radius:10px; padding:14px 16px; margin:0 0 30px; font-size:.92rem}
+    .entrada h3{margin:0 0 8px; font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); font-weight:700}
+    .entrada .chips{display:flex; flex-wrap:wrap; gap:8px}
+    .m-chip{background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:4px 11px; font-size:.82rem}
+    .m-chip b{color:var(--accent); font-weight:600}
+    .entrada .obs{color:var(--muted); margin:10px 0 0; font-size:.86rem}
+    .entrada .obs b{color:var(--accent)}
+    .m-secao{font-family:Georgia,serif; font-weight:400; font-size:1.5rem; color:var(--accent); margin:34px 0 4px; display:flex; align-items:center; gap:10px}
+    .m-secao .n{font-family:-apple-system,sans-serif; font-size:.7rem; color:var(--muted); border:1px solid var(--border); border-radius:20px; padding:2px 9px; letter-spacing:.08em}
+    .m-secao-dica{color:var(--muted); font-size:.88rem; margin:0 0 14px}
+    .pills{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+    .pill{background:var(--surface); border:1px solid var(--border); border-radius:22px; padding:7px 14px; font-size:.9rem; color:var(--text); cursor:pointer; font-family:inherit; transition:all .14s; display:inline-flex; align-items:center; gap:7px}
+    .pill:hover{border-color:var(--accent); color:#fff}
+    .pill .num{color:var(--muted); font-size:.78rem; font-weight:700}
+    .pill.on{background:var(--accent); border-color:var(--accent); color:#1a1206; font-weight:600}
+    .pill.on .num{color:#5a3f10}
+    .pill .mark{font-size:.62rem; letter-spacing:.05em; text-transform:uppercase; opacity:.8}
+    .painel{background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px 20px; min-height:140px; margin-bottom:10px}
+    .painel .cab{display:flex; align-items:center; gap:10px; margin-bottom:12px}
+    .painel .cab h3{font-family:Georgia,serif; font-weight:400; font-size:1.3rem; color:var(--accent); margin:0}
+    .painel .cab .tag{font-size:.66rem; letter-spacing:.06em; text-transform:uppercase; padding:2px 8px; border-radius:5px; font-weight:700}
+    .tag.op{background:rgba(95,186,185,.16); color:var(--ok)}
+    .tag.fin{background:rgba(255,180,84,.16); color:var(--accent)}
+    .conteudo p{margin:0 0 9px}
+    .conteudo p:last-child{margin-bottom:0}
+    .conteudo b{color:#fff}
+    .hk{color:var(--hk); font-weight:600}
+    .d{color:var(--accent); font-weight:600; font-size:.82rem; letter-spacing:.03em}
+    .breve{margin-top:14px; border:1px dashed var(--border); border-radius:8px; padding:10px; text-align:center; color:var(--muted); font-size:.78rem; background:rgba(255,255,255,.02)}
+    .cta{margin-top:12px; background:var(--raised); border:1px solid var(--border); border-left:3px solid var(--accent); border-radius:8px; padding:11px 14px; font-size:.9rem}
+    .cta b{color:var(--accent)}
+    .hidden{display:none}
+  </style>
+  <script async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7064703455080324"
+          crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-interno">
+    <a href="/" title="Portal PW">
+      <img class="marca-larga" src="/assets/assets/images/portal-pw-logo-v2.webp" alt="Portal PW">
+      <img class="marca-curta" src="/assets/assets/images/pw-mark.webp" alt="Portal PW">
+    </a>
+    <span class="secao">Mausoléu Sussurrante</span>
+  </div>
+</header>
+
+<main>
+
+  <h1>Mausoléu Sussurrante</h1>
+
+  <div class="intro">
+    <p>O Mausoléu é uma instância como um labirinto: para completar, você
+    precisará passar por <b>chefes</b> e realizar <b>mecânicas</b>. Espero que
+    esse guia ajude você a entender o que tem que fazer em cada etapa!</p>
+    <p style="margin-top:10px"><b>Cada entrada é sorteada</b> — o mapa muda e
+    você enfrenta <b>algumas</b> das mecânicas e dos chefes abaixo, em ordem
+    aleatória, nunca todos de uma vez. Por isso o guia lista <b>tudo o que pode
+    aparecer</b>: é pra você reconhecer na hora.</p>
+  </div>
+
+  <p class="nota"><span class="ic">📝</span><span>Este guia é feito com minha experiência, o que me contaram amigos e o que achei na internet. Tenho que tirar screenshots para facilitar a compreensão, mas para quem tá fazendo agora e tem dúvida, pode ajudar assim mesmo!</span></p>
+
+  <div class="entrada">
+    <h3>Antes de entrar</h3>
+    <div class="chips">
+      <span class="m-chip"><b>Alma Celestial</b></span>
+      <span class="m-chip">Nível <b>100</b></span>
+      <span class="m-chip"><b>Reborn 2</b></span>
+      <span class="m-chip"><b>Céu Devoto I</b></span>
+      <span class="m-chip">Grupo de <b>10</b></span>
+    </div>
+    <p class="obs">Entrada: sacrifique <b>1 Pena da Luz-aurora</b> + <b>1 Grão de Areia do Mar Silencioso</b>.
+    O <b>Espelho Sussurrante</b> é forjado em Quedanunca (<b>491,677</b>), em frente ao Portal Infinito.</p>
+  </div>
+
+  <h2 class="m-secao serif">Mecânicas <span class="n">8 desafios</span></h2>
+  <p class="m-secao-dica">Toque numa pílula para ver o desafio.</p>
+  <div class="pills" data-grupo="mec">
+    <button class="pill on" data-alvo="mec0"><span class="num">1</span>Inseto Luz Estelar</button>
+    <button class="pill" data-alvo="mec1"><span class="num">2</span>Dança</button>
+    <button class="pill" data-alvo="mec2"><span class="num">3</span>Pedras Flutuantes</button>
+    <button class="pill" data-alvo="mec3"><span class="num">4</span>Lanternas</button>
+    <button class="pill" data-alvo="mec4"><span class="num">5</span>Runas</button>
+    <button class="pill" data-alvo="mec5"><span class="num">6</span>Três Talentos</button>
+    <button class="pill" data-alvo="mec6"><span class="num">7</span>Labirinto</button>
+    <button class="pill" data-alvo="mec7"><span class="num">8</span>Círculo das Nove Estrelas</button>
+  </div>
+  <div class="painel" data-painel="mec">
+    <div id="mec0"><div class="cab"><h3 class="serif">Inseto Luz Estelar</h3></div><div class="conteudo"><p>Mate os besouros voadores <b>no ponto certo</b> para formar o caminho de pó brilhante — se matar longe, o caminho ativa longe e você não passa.</p><p>Ande apenas pelo brilho. O besouro é fraco: morre com <b>1 golpe</b>.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="mec1" class="hidden"><div class="cab"><h3 class="serif">Dança</h3></div><div class="conteudo"><p>Um palco de dança surge no centro do pátio. O NPC anuncia <b>qual raça</b> e <b>quantos jogadores</b> dela devem subir — por exemplo, <b>dois Alados</b>.</p><p><span class="d">Raça e número certos</span> — quem subir <b>sem ser da raça</b> escolhida leva <span class="hk">hit kill</span>. E se subirem <b>mais</b> do que o número pedido, o desafio <b>falha</b>; respeite a quantidade.</p><p><span class="d">Use a dança clássica</span> — o ícone costuma aparecer no <b>canto inferior direito</b>; se não aparecer, abra o <b>menu de ações</b> e use a <b>dança clássica</b> — <span class="hk">nunca</span> a nova (a do vestido), que faz o desafio falhar.</p><p>Feito certo, a passagem abre.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="mec2" class="hidden"><div class="cab"><h3 class="serif">Pedras Flutuantes</h3></div><div class="conteudo"><p>Ative todas as esferas brancas: <b>suba na pedra</b> e acenda a luz verde. Ao ativar, outra rocha flutuante aparece e guia até o fim.</p><p>Leve <b>Mago, Guerreiro e Arcano</b> para puxar quem precisar.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="mec3" class="hidden"><div class="cab"><h3 class="serif">Lanternas</h3></div><div class="conteudo"><p>Na primeira vez, <b>quatro jogadores</b> sobem cada um em uma lanterna e <b>ativam todas ao mesmo tempo</b>. Nascem mobs — e vocês vão reparar que <b>uma das lanternas acende</b>. Essa é a <b>primeira</b> da ordem.</p><p><span class="d">O processo</span> — matem os mobs e ativem a primeira. Os outros três ativam de novo ao mesmo tempo: uma acende → é a <b>segunda</b>. Matem os mobs e repitam até descobrir a sequência inteira.</p><p>Com a <b>ordem correta</b> na mão, ativem as lanternas nessa sequência e o desafio é concluído.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="mec4" class="hidden"><div class="cab"><h3 class="serif">Runas</h3></div><div class="conteudo"><p>No <b>pentagrama</b> central, 5 jogadores ficam cada um numa ponta. Quando a sua runa casar o símbolo flutuante, <b>suba na base</b> para travá-la.</p><p>Com as 5 fixas, matem <b>todas ao mesmo tempo</b>. Os demais quebram a rocha central (ela puxa).</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="mec5" class="hidden"><div class="cab"><h3 class="serif">Três Talentos</h3></div><div class="conteudo"><p>Há três círculos, um por tipo de estátua — <b>monge, leão e guerreiro</b>. A regra: conte <b>quantas estátuas de cada tipo se mexem</b> e coloque <b>esse número de jogadores</b> no círculo correspondente.</p><p><span class="d">Exemplo</span> — se <b>dois leões</b> se moveram, <b>duas pessoas</b> entram no círculo do leão; as demais se dividem nos círculos de <b>monge</b> e <b>guerreiro</b> conforme o número de cada um.</p><p><span class="d">Conferir</span> — com todos posicionados, <b>matem os monstros que se mexem</b>. Círculo <b style="color:var(--ok)">verde</b> = certo; se algum ficar <span class="hk">vermelho</span>, acerte o <b>número de pessoas</b> naquele círculo e voltem a matar os monstros.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="mec6" class="hidden"><div class="cab"><h3 class="serif">Labirinto</h3></div><div class="conteudo"><p>Todos precisam chegar até o <b>ponto vermelho</b>. A <b>porta</b> de saída só abre quando o <b>grupo inteiro</b> estiver no portão — e há mais de uma saída por sala.</p><p><span class="d">Siga os guardiões</span> — espalhadas pelo labirinto há imagens dos <b>quatro guardiões</b>, e cada uma aponta uma direção: <b>Dragão → Leste</b>, <b>Tartaruga → Norte</b>, <b>Tigre → Oeste</b>, <b>Pássaro (Fênix) → Sul</b>. Achou uma, siga o caminho dela.</p><p><span class="d">Dica</span> — quando alguém já chegou, <b>mercenários</b> e classes que "blinkam" (teleporte) usam isso para chegar mais rápido; ou peça ao <b>arcano</b> para trocar de lugar com quem ficou para trás.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="mec7" class="hidden"><div class="cab"><h3 class="serif">Círculo das Nove Estrelas</h3></div><div class="conteudo"><p>Há um conjunto de esferas ligadas a <b>constelações</b>. O objetivo é deixar as esferas todas de uma cor — <b>completamente brancas ou pretas</b> — e aí nasce um chefe para cada cor.</p><p><span class="d">O detalhe</span> — <b>cada constelação, ao ser tocada, acende ou apaga as vizinhas</b>, e é isso que faz do desafio um quebra-cabeça.</p><div class="cta">🤔 <b>Achamos que funciona assim, mas não temos 100% de certeza:</b> é um quebra-cabeça do tipo "apaga-tudo" — bater em <b>cada canto e no centro uma vez</b> tende a virar todas de uma cor só. Deixou tudo de uma cor, nasce um chefe; inverte pra outra cor, nasce o outro. <b>Se você manja como é de verdade no 1.8.7, manda no Discord pra gente confirmar!</b> 😉</div></div><div class="breve">📷 imagem em breve</div></div>
+  </div>
+
+  <h2 class="m-secao serif">Chefes <span class="n">até 8</span></h2>
+  <p class="m-secao-dica">2–3 chefes + o final por run (e um opcional).</p>
+  <p class="nota"><span class="ic">⚔️</span><span>Regra de todos: <b>teto de dano de 666.666</b> por golpe e <b>redução contra ataque normal</b> — build de APS não rende aqui. As mecânicas abaixo foram conferidas na PWpedia (versão internacional) e podem diferir no 1.8.7 — viu diferente? Conta pra gente no Discord.</span></p>
+  <div class="pills" data-grupo="chefe">
+    <button class="pill on" data-alvo="ch0"><span class="num">1</span>Desejo Insensato</button>
+    <button class="pill" data-alvo="ch1"><span class="num">2</span>Inimizade Destemida</button>
+    <button class="pill" data-alvo="ch2"><span class="num">3</span>Euforia Impiedosa</button>
+    <button class="pill" data-alvo="ch3"><span class="num">4</span>Piedade Contente</button>
+    <button class="pill" data-alvo="ch4"><span class="num">5</span>Inocência sem Pecado</button>
+    <button class="pill" data-alvo="ch5"><span class="num">6</span>Encantamento sem Fúria<span class="mark">opcional</span></button>
+    <button class="pill" data-alvo="ch6"><span class="num">7</span>Convergência da Alma</button>
+    <button class="pill" data-alvo="ch7"><span class="num">8</span>Condenação sem Amor<span class="mark">final</span></button>
+  </div>
+  <div class="painel" data-painel="chefe">
+    <div id="ch0"><div class="cab"><h3 class="serif">Desejo Insensato</h3></div><div class="conteudo"><p><span class="d">Dica 1</span> — Círculos azul/vermelho: una-se à <b>cor oposta</b> (vermelho ↔ azul). Mesma cor = <span class="hk">HK</span>. Parear te dá um <b>espírito de espada</b> — ele te salva do <b>grito de ~10s</b> que mata quem estiver sem ele, e dá imune à ventania que vem logo depois.</p><p><span class="d">Dica 2</span> — Espadas na sua cabeça: afaste-se dos outros (criam bolhas como o chefe final da Dusk 4-1).</p><p><span class="d">Dica 3</span> — Círculo vermelho em alguém: na <b>1ª fase</b>, <b>todos entram</b> para dividir o dano. <span class="hk">Cuidado</span>: depois de <b>~50% de HP</b> aparece um círculo igualzinho que <b>NÃO divide</b> — só o alvo sobrevive, o resto morre. 1ª fase todo mundo entra; 2ª fase, só o alvo.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="ch1" class="hidden"><div class="cab"><h3 class="serif">Inimizade Destemida</h3></div><div class="conteudo"><p>Ele prende 1 jogador num <b>duelo</b> no meio (desvie dos ataques em área); fica <b>imune e sem target</b>, e os de fora são arremessados.</p><p><span class="d">Dica 1</span> — Destruam as <b>bandeiras</b> rápido para encerrar o duelo. <span class="hk">Atenção</span>: se o preso <b>morrer ou fugir</b>, o chefe "vence" e os próximos duelos ficam bem piores — <b>dois duelos vencidos por ele = todos morrem</b>. O preso tem que aguentar.</p><p><span class="d">Dica 2</span> — Cuidado com os ataques roxos (dano ou <span class="hk">HK</span>).</p><p><span class="d">Dica 3</span> — Monstros no caminho dão <span class="hk">HK</span> — leve bárbaro para mordê-los.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="ch2" class="hidden"><div class="cab"><h3 class="serif">Euforia Impiedosa</h3></div><div class="conteudo"><p>Círculos azul/vermelho em cima dos jogadores: junte <b>cores diferentes</b> (azul com vermelho). <b>Mesma cor</b> (azul+azul, verm+verm) = <span class="hk">dano contínuo</span>.</p><div class="cta">🤔 <b>Aqui a gente não tem certeza, e é melhor dizer:</b> quando <b>eu fiz</b>, tinha que juntar <b>cores diferentes</b> — mas li numa fonte (PWpedia) que era o <b>contrário</b>, mesma cor. Pesquisei e os dois não batem. <b>Sabe qual vale no 1.8.7? Confirma pra gente no Discord!</b> 😉</div><p><span class="d">Dica 1</span> — Labirinto roxo: desvie sempre para <b>fora</b> do pátio, nunca para dentro (encostar = <span class="hk">HK</span>).</p><p><span class="d">Dica 2</span> — Esferas amarelas no chão: <b>fique em cima</b> para não tocarem o chão, senão todos morrem.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="ch3" class="hidden"><div class="cab"><h3 class="serif">Piedade Contente</h3></div><div class="conteudo"><p>O objetivo é <b>salvar os NPCs</b> ao redor dele.</p><p><span class="d">Dica 1</span> — Mão vermelha segue um NPC (10s): acompanhe-a dentro do círculo para impedir; se matar o NPC, reseta. Uma segunda garra pode ir direto no NPC — mate rápido.</p><p><span class="d">Dica 2</span> — Veneno em área (cumulativo): dissipe nas <b>luzes numeradas</b> (o número = quanto dissipa).</p><p><span class="d">Dica 3</span> — Flores: <b>negra</b> = sangramento (dissipa na azul); <b>vermelha</b> = tira ataque (dissipa na branca).</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="ch4" class="hidden"><div class="cab"><h3 class="serif">Inocência sem Pecado</h3></div><div class="conteudo"><p><span class="d">Dica 1</span> — Ele <b>reflete</b> parte do dano. O debuff acumula — dissipe nos <b>espelhos</b> atrás do boss (10 acúmulos = <span class="hk">HK</span>).</p><p><span class="d">Dica 2</span> — Caminhos verdes: <b>dividam-se</b> para ocupar todos, senão todos morrem.</p><p><span class="d">Dica 3</span> — A 30% de HP, surge uma <b>bolha azul</b> — um bárbaro fica dentro para receber o dano.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="ch5" class="hidden"><div class="cab"><h3 class="serif">Encantamento sem Fúria</h3><span class="tag op">opcional</span></div><div class="conteudo"><p>Chefe extra: nasce num ponto marcado por uma <b>pedra azul</b>; dá um <b>baú extra</b>.</p><p><span class="d">Dica 1</span> — Ataques em cone = <span class="hk">HK</span> (só bárbaro tanka); círculos azuis = <span class="hk">HK</span>. Pode marcar jogadores com esferas de dano contínuo e círculos negros (pisar = tela preta).</p><p><span class="d">Dica 2</span> — No fim, invoca vários círculos de <span class="hk">HK</span> rápidos — atenção.</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="ch6" class="hidden"><div class="cab"><h3 class="serif">Convergência da Alma</h3></div><div class="conteudo"><p>Boss central + mini-bosses em volta.</p><p><span class="d">Dica 1</span> — O central troca de target direto — fique atento; não fique colado (área = <span class="hk">HK</span>, bárbaro tanka).</p><p><span class="d">Dica 2</span> — Veneno cumulativo: dissipe em pétalas ou no círculo azul (que <b>encolhe</b> conforme dissipa — não demore).</p><p><span class="d">Dica 3</span> — Mini-bosses: <b>Rai</b> (pétalas que explodem veneno), <b>Luken</b> (dano proporcional ao seu veneno), <b>Hanzin</b> (veneno no círculo — deixe alguém dentro).</p></div><div class="breve">📷 imagem em breve</div></div>
+    <div id="ch7" class="hidden"><div class="cab"><h3 class="serif">Condenação sem Amor</h3><span class="tag fin">final</span></div><div class="conteudo"><p><span class="d">Dica 1</span> — Dano proporcional ao <b>seu HP</b>: punho em área = 10% do HP máx; braço/disco = 100k; corpo inteiro = 50% do HP máx.</p><p><span class="d">Dica 2</span> — Invoca monstros de pedra (dano em seta) e um <b>lobo de 2 cabeças</b> — destrua as cabeças para matar o lobo.</p><p><span class="d">Dica 3</span> — Ataque fatal que suga energia: fique nas <b>áreas verdes</b> para escapar.</p><p><span class="d">Dica 4</span> — Fase final: vira um boss pequeno com dano em <b>retângulos</b> pelo chão.</p></div><div class="breve">📷 imagem em breve</div></div>
+  </div>
+
+</main>
+
+<div class="publicidade">
+  <span class="rotulo">PUBLICIDADE</span>
+  <a class="casa" href="mailto:duhspain@gmail.com">Quer anunciar neste espaço? <strong>Clique aqui</strong></a>
+</div>
+
+<footer>
+  <p>
+    Projeto de fã, sem vínculo com o The Classic Games.<br>
+    <a href="/privacidade/">Privacidade</a> &middot; <a href="/">Voltar ao Portal</a>
+  </p>
+</footer>
+
+<script>
+  document.querySelectorAll('.pills').forEach(function(grupo){
+    var painel = document.querySelector('.painel[data-painel="'+grupo.dataset.grupo+'"]');
+    grupo.addEventListener('click', function(e){
+      var pill = e.target.closest('.pill');
+      if(!pill) return;
+      grupo.querySelectorAll('.pill').forEach(function(p){ p.classList.remove('on'); });
+      pill.classList.add('on');
+      painel.querySelectorAll(':scope > div').forEach(function(d){ d.classList.add('hidden'); });
+      var alvo = document.getElementById(pill.dataset.alvo);
+      if(alvo) alvo.classList.remove('hidden');
+    });
+  });
+</script>
+
+</body>
+</html>

@@ -175,6 +175,15 @@ class _Carta extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // **A etiqueta de obra avisa antes do clique.** O guia está na
+              // vista curta mas faltam-lhe os prints, e uma carta que promete
+              // o que a página ainda não entrega ensina a desconfiar das que
+              // entregam. Reusa o chip da versão, destacado, com a mesma
+              // regra de viver no topo e não ao lado do título.
+              if (guia.emConstrucao) ...[
+                const _Etiqueta(texto: '🚧 em construção', destacada: true),
+                const SizedBox(height: 7),
+              ],
               // **O chip no topo e não ao lado do título.** Ao lado, ele
               // disputava a largura com o nome e empurrava-o para duas
               // linhas nas cartas estreitas; em cima, tem a linha dele e o

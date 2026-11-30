@@ -25,6 +25,7 @@ class Guia {
     this.versoes = const {},
     this.medida,
     this.noApp = false,
+    this.emConstrucao = false,
   });
 
   final String titulo;
@@ -62,6 +63,13 @@ class Guia {
   /// Se vive dentro da app em vez de ser uma página HTML. Decide quem o
   /// abre — `Navigator` ou o browser — e se há ficheiro em disco para medir.
   final bool noApp;
+
+  /// Se ainda lhe faltam peças — os prints, no caso do Mausoléu. Desenha uma
+  /// etiqueta *em construção* na página e na lista, para a promessa ser
+  /// honesta enquanto não está pronto. Um campo e não uma data: não se apaga
+  /// sozinho como o selo *novo*, porque «pronto» é uma decisão de quem
+  /// escreve, não uma do calendário.
+  final bool emConstrucao;
 
   /// Um mês a contar da publicação.
   ///
@@ -126,15 +134,22 @@ final guias = <Guia>[
     publicado: DateTime.utc(2026, 8, 16),
     versoes: const {'1.8.7'},
   ),
+  // **Na vista curta por decisão do dono a 30/11/2026**, quando o guia saiu.
+  // A secção corta em seis — duas filas de três, e sete deixariam uma torta —
+  // portanto pôr um à vista tira outro: o das runas cedeu o lugar e desceu.
+  // Entra *em construção*: os dezasseis prints ainda faltam, e a etiqueta
+  // di-lo antes do clique em vez de deixar o visitante achar a página por
+  // acabar.
   Guia(
-    titulo: 'Quanto custa uma runa nível 10',
+    titulo: 'Mausoléu Sussurrante',
     linha:
-        'São 648.000 runas nível 1, ou 125 runas nível 7 na consignação. E '
-        'dois degraus da escada custam o dobro dos vizinhos — a janela de '
-        'fusão não diz nenhuma das duas coisas.',
-    endereco: '/guias/runas',
-    publicado: DateTime.utc(2026, 10, 22),
+        'O que fazer em cada uma das mecânicas e como vencer cada chefe da '
+        'instância Celestial — que sorteia o que você enfrenta a cada '
+        'entrada.',
+    endereco: '/guias/mausoleu',
+    publicado: DateTime.utc(2026, 11, 30),
     versoes: const {'1.8.7'},
+    emConstrucao: true,
   ),
   Guia(
     titulo: 'Cartas Nuema',
@@ -164,19 +179,18 @@ final guias = <Guia>[
     publicado: DateTime.utc(2026, 10, 5),
     noApp: true,
   ),
-  // **Novo a 30/11/2026, e entra abaixo da vista curta de propósito.** A
-  // secção corta em seis e os seis de cima são escolha do dono (as multi
-  // contas fecham a lista por serem o único *todas as versões*). Um guia
-  // novo que entrasse à vista empurraria uma dessas escolhas sem ela querer
-  // — promovê-lo à vista curta é decisão do dono, não efeito de o publicar.
+  // **Cedeu a vista curta ao Mausoléu a 30/11/2026, por decisão do dono.**
+  // Continua na lista inteira, na porta *ver todos* e no menu — só deixou de
+  // estar entre os seis da home. Era das runas o quarto lugar; com um tecto
+  // de seis, quem sobe empurra alguém.
   Guia(
-    titulo: 'Mausoléu Sussurrante',
+    titulo: 'Quanto custa uma runa nível 10',
     linha:
-        'O que fazer em cada uma das mecânicas e como vencer cada chefe da '
-        'instância Celestial — que sorteia o que você enfrenta a cada '
-        'entrada.',
-    endereco: '/guias/mausoleu',
-    publicado: DateTime.utc(2026, 11, 30),
+        'São 648.000 runas nível 1, ou 125 runas nível 7 na consignação. E '
+        'dois degraus da escada custam o dobro dos vizinhos — a janela de '
+        'fusão não diz nenhuma das duas coisas.',
+    endereco: '/guias/runas',
+    publicado: DateTime.utc(2026, 10, 22),
     versoes: const {'1.8.7'},
   ),
   // **Fora da vista curta desde 25/11/2026**, quando as Anedotas do Céu

@@ -45,7 +45,13 @@ void main() {
 
     expect(find.text('GUIAS DESTA VERSÃO'), findsOneWidget);
     expect(find.text('Cartas Nuema'), findsOneWidget);
-    expect(find.text('Quanto custa uma runa nível 10'), findsOneWidget);
+    // **O Mausoléu subiu à vista a 30/11/2026 e o das runas cedeu-lhe o
+    // lugar** — ver o teste `o guia das três versões está sempre à vista`
+    // sobre o tecto de seis. E vem com a etiqueta de obra, porque os prints
+    // ainda faltam.
+    expect(find.text('Mausoléu Sussurrante'), findsOneWidget);
+    expect(find.text('🚧 em construção'), findsOneWidget);
+    expect(find.text('Quanto custa uma runa nível 10'), findsNothing);
     // A linha é o que separa um nome numa gaveta de um artigo vendido.
     expect(
       find.textContaining('As seis cartas S do conjunto Portal de Nuema'),

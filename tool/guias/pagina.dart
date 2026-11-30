@@ -136,8 +136,11 @@ String listaHtml() {
       '    <a class="guia" href="${guia.endereco}" '
       'data-versoes="${serve.join(',')}" data-publicado="$dia">',
     );
+    final obra = guia.emConstrucao
+        ? ' <span class="construcao">em construção</span>'
+        : '';
     out.writeln(
-      '      <div class="titulo">${_comAlgarismos(guia.titulo)}'
+      '      <div class="titulo">${_comAlgarismos(guia.titulo)}$obra'
       '</div>',
     );
     out.writeln(

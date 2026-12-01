@@ -26,7 +26,9 @@ class DetalheViewModel extends Cubit<DetalheEstado> {
       // one — is what the delta compares it against.
       final atual = historico.first;
       final anterior = historico.length > 1 ? historico[1] : null;
-      emit(DetalhePronto(_jogador, atual, deltaEntre(atual, anterior)));
+      emit(
+        DetalhePronto(_jogador, atual, deltaEntre(atual, anterior), historico),
+      );
     }, (_) => emit(const DetalheFalha()));
   }
 
@@ -39,8 +41,12 @@ class DetalheViewModel extends Cubit<DetalheEstado> {
     _jogador = jogador;
     final s = state;
     switch (s) {
-      case DetalhePronto(atual: final atual, delta: final delta):
-        emit(DetalhePronto(jogador, atual, delta));
+      case DetalhePronto(
+        atual: final atual,
+        delta: final delta,
+        historico: final historico,
+      ):
+        emit(DetalhePronto(jogador, atual, delta, historico));
       case DetalheSemFicha():
         emit(DetalheSemFicha(jogador));
       case DetalheCarregando():

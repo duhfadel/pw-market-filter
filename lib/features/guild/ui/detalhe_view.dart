@@ -241,6 +241,13 @@ class _Pronto extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             _GrupoRunas(runas: state.atual.runas),
+            // Only with a second sheet to compare against: one ficha is not
+            // a history, and the current one is already laid out in full
+            // above. Today only a re-transcribed player reaches this.
+            if (state.historico.length > 1) ...[
+              const SizedBox(height: 24),
+              _Historico(historico: state.historico),
+            ],
           ],
         ),
       ),
@@ -596,4 +603,284 @@ class _TilRuna extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The four numbers the timeline shows per date before you open it — the
+/// headline an officer scans a career by. The full attribute set lives one
+/// tap deeper, in the same `_GrupoAtributos` the current sheet uses.
+const _resumoHistorico = [
+  ('nivel_ataque', 'Nível de Ataque'),
+  ('indice_dano', 'Índice de Dano'),
+  ('hp', 'HP'),
+  ('limite', 'Limite'),
+];
+
+/// `dd/MM/yyyy` from a ficha's `criadaEm`. Local time on purpose: the label
+/// only names the day a sheet was sent, and a date is not a stat anyone
+/// compares across time zones. A ficha with no date — never a real stored
+/// one — says so instead of printing a wrong day.
+String _dataCurta(DateTime? data) {
+  if (data == null) return 'sem data';
+  final d = data.toLocal();
+  String z(int n) => n.toString().padLeft(2, '0');
+  return '${z(d.day)}/${z(d.month)}/${d.year}';
+}
+
+/// The timeline of every transcribed sheet, newest first, each collapsible
+/// to its full attribute set. Stateful only to remember which dates the
+/// visitor opened; the fichas themselves come finished from the state.
+class _Historico extends StatefulWidget {
+  const _Historico({required this.historico});
+
+  final List<Ficha> historico;
+
+  @override
+  State<_Historico> createState() => _HistoricoState();
+}
+
+class _HistoricoState extends State<_Historico> {
+  final _abertos = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final h = widget.historico;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            const Text(
+              'Histórico',
+              style: TextStyle(
+                fontFamily: PWTheme.display,
+                color: PWColors.accent,
+                fontSize: 20,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              '${h.length} envios',
+              style: const TextStyle(color: PWColors.apagado, fontSize: 12),
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Toque numa data para ver a ficha completa daquele dia.',
+          style: TextStyle(color: PWColors.textMuted, fontSize: 12),
+        ),
+        const SizedBox(height: 12),
+        for (var i = 0; i < h.length; i++) ...[
+          if (i > 0) const SizedBox(height: 10),
+          _PontoHistorico(
+            // The arrows compare each sheet against the one before it in
+            // time — the next older entry — so the oldest carries none.
+            ficha: h[i],
+            delta: deltaEntre(h[i], i + 1 < h.length ? h[i + 1] : null),
+            atual: i == 0,
+            primeira: i == h.length - 1,
+            aberto: _abertos.contains(i),
+            onToggle: () => setState(() {
+              if (!_abertos.remove(i)) _abertos.add(i);
+            }),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// One snapshot in the timeline: a tappable header — date, a dot, the four
+/// headline numbers with their arrows — that expands to the full groups.
+class _PontoHistorico extends StatelessWidget {
+  const _PontoHistorico({
+    required this.ficha,
+    required this.delta,
+    required this.atual,
+    required this.primeira,
+    required this.aberto,
+    required this.onToggle,
+  });
+
+  final Ficha ficha;
+  final Map<String, DeltaCampo> delta;
+  final bool atual;
+  final bool primeira;
+  final bool aberto;
+  final VoidCallback onToggle;
+
+  @override
+  Widget build(BuildContext context) {
+    final resumo = [
+      for (final (chave, rotulo) in _resumoHistorico)
+        if (ficha.dados.containsKey(chave))
+          _ResumoCampo(
+            rotulo: rotulo,
+            valor: '${ficha.dados[chave]}',
+            rumo: delta[chave]?.rumo,
+          ),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: PWColors.painel,
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: aberto ? PWColors.violeta : PWColors.filete),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: onToggle,
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        width: 9,
+                        height: 9,
+                        margin: const EdgeInsets.only(right: 9),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: atual ? PWColors.accent : PWColors.apagado,
+                        ),
+                      ),
+                      Text(
+                        _dataCurta(ficha.criadaEm),
+                        style: const TextStyle(
+                          color: PWColors.papel,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (atual)
+                        const _EtiquetaHist('atual', destaque: true)
+                      else if (primeira)
+                        const _EtiquetaHist('primeira ficha'),
+                      const Spacer(),
+                      Icon(
+                        aberto ? Icons.expand_less : Icons.expand_more,
+                        size: 18,
+                        color: PWColors.textMuted,
+                      ),
+                    ],
+                  ),
+                  if (resumo.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Wrap(spacing: 18, runSpacing: 8, children: resumo),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (aberto) ...[
+            const Divider(height: 1, color: PWColors.filete),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _GrupoAtributos(
+                    titulo: 'Ataque',
+                    campos: _camposAtaque,
+                    atual: ficha,
+                    delta: delta,
+                  ),
+                  const SizedBox(height: 12),
+                  _GrupoAtributos(
+                    titulo: 'Defesa',
+                    campos: _camposDefesa,
+                    atual: ficha,
+                    delta: delta,
+                  ),
+                  const SizedBox(height: 12),
+                  _GrupoAtributos(
+                    titulo: 'Outros',
+                    campos: _camposOutros,
+                    atual: ficha,
+                    delta: delta,
+                  ),
+                  if (ficha.runas.isNotEmpty) ...[
+                    const SizedBox(height: 12),
+                    _GrupoRunas(runas: ficha.runas),
+                  ],
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One headline number in the timeline row — label, value, and the arrow
+/// when it moved against the previous sheet.
+class _ResumoCampo extends StatelessWidget {
+  const _ResumoCampo({required this.rotulo, required this.valor, this.rumo});
+
+  final String rotulo;
+  final String valor;
+  final Rumo? rumo;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(
+        rotulo,
+        style: const TextStyle(color: PWColors.textMuted, fontSize: 11),
+      ),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            valor,
+            style: const TextStyle(
+              color: PWColors.papel,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          if (rumo != null) ...[const SizedBox(width: 4), _SetaRumo(rumo!)],
+        ],
+      ),
+    ],
+  );
+}
+
+/// The small `atual` / `primeira ficha` tag — the same transparent chip the
+/// guides section uses, accent for the current sheet and a plain border for
+/// the first one, never an invented background colour.
+class _EtiquetaHist extends StatelessWidget {
+  const _EtiquetaHist(this.texto, {this.destaque = false});
+
+  final String texto;
+  final bool destaque;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+    decoration: BoxDecoration(
+      color: Colors.transparent,
+      borderRadius: BorderRadius.circular(5),
+      border: Border.all(color: destaque ? PWColors.accent : PWColors.filete),
+    ),
+    child: Text(
+      texto.toUpperCase(),
+      style: TextStyle(
+        color: destaque ? PWColors.accent : PWColors.apagado,
+        fontSize: 9.5,
+        fontWeight: FontWeight.w700,
+        letterSpacing: 0.5,
+      ),
+    ),
+  );
 }

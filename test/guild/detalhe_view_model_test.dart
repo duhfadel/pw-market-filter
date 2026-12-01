@@ -56,6 +56,22 @@ void main() {
     },
   );
 
+  test('the whole stack is carried in the state, newest first', () async {
+    final historico = [
+      Ficha(jogadorId: 'j1', dados: {'nivel_ataque': 428}, runas: const []),
+      Ficha(jogadorId: 'j1', dados: {'nivel_ataque': 396}, runas: const []),
+      Ficha(jogadorId: 'j1', dados: {'nivel_ataque': 310}, runas: const []),
+    ];
+    final vm = DetalheViewModel(_FakeFichasRepository(historico), jogador);
+
+    await vm.carregar();
+
+    final pronto = vm.state as DetalhePronto;
+    expect(pronto.historico, hasLength(3));
+    expect(pronto.historico.first.dados['nivel_ataque'], 428);
+    expect(pronto.historico.last.dados['nivel_ataque'], 310);
+  });
+
   test('a single ficha yields an empty delta', () async {
     final historico = [
       Ficha(jogadorId: 'j1', dados: {'nivel_ataque': 428}, runas: const []),

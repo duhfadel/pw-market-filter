@@ -21,13 +21,19 @@ class DetalheSemFicha extends DetalheEstado {
 }
 
 class DetalhePronto extends DetalheEstado {
-  const DetalhePronto(this.jogador, this.atual, this.delta);
+  const DetalhePronto(this.jogador, this.atual, this.delta, this.historico);
   final Jogador jogador;
   final Ficha atual;
 
   /// Per-field change against the ficha before [atual] — empty when this is
   /// the only ficha on record, since there is nothing to compare against.
   final Map<String, DeltaCampo> delta;
+
+  /// Every transcribed sheet on record, newest first — [atual] is its first
+  /// entry. The timeline reads the whole stack; the rest of the page needs
+  /// only [atual] and [delta], kept as their own fields so a consumer after
+  /// the current sheet does not reach past the list head to find it.
+  final List<Ficha> historico;
 }
 
 class DetalheFalha extends DetalheEstado {

@@ -112,6 +112,108 @@ void main() {
   );
 
   testWidgets(
+    'two sheets draw a history timeline, and tapping a date opens that '
+    'day\'s full sheet',
+    (tester) async {
+      getIt.registerLazySingleton<FichasRepository>(
+        () => _FakeFichasRepository([
+          Ficha(
+            jogadorId: '1',
+            criadaEm: DateTime.utc(2026, 11, 29),
+            dados: {
+              'nivel_ataque': 429,
+              'indice_dano': 15536001,
+              'hp': 63529,
+              'limite': 'Céu Soberano IV',
+              'espirito': 6970,
+            },
+            runas: const [],
+          ),
+          Ficha(
+            jogadorId: '1',
+            criadaEm: DateTime.utc(2026, 11, 26),
+            dados: {
+              'nivel_ataque': 428,
+              'indice_dano': 15567832,
+              'hp': 59225,
+              'limite': 'Céu Soberano IV',
+              'espirito': 5555,
+            },
+            runas: const [],
+          ),
+        ]),
+      );
+
+      tester.view.physicalSize = const Size(400, 2600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+
+      final jogador = Jogador(id: '1', nome: 'Mozaum');
+      final vm = RosterViewModel(
+        _FakeJogadoresRepository([jogador]),
+        _FakeFichasRepository(const []),
+        Papel.admin,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: DetalheView(jogador: jogador, papel: Papel.admin, vm: vm),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // The section and both dates are on the page.
+      expect(find.text('Histórico'), findsOneWidget);
+      expect(find.text('2 envios'), findsOneWidget);
+      expect(find.text('29/11/2026'), findsOneWidget);
+      expect(find.text('26/11/2026'), findsOneWidget);
+
+      // A full-only stat of the older sheet (5555) stays hidden until its
+      // date is tapped — the current sheet's 6970 is what shows at the top.
+      expect(find.text('5555'), findsNothing);
+
+      await tester.ensureVisible(find.text('26/11/2026'));
+      await tester.tap(find.text('26/11/2026'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('5555'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a single sheet draws no history timeline', (tester) async {
+    getIt.registerLazySingleton<FichasRepository>(
+      () => _FakeFichasRepository([
+        Ficha(
+          jogadorId: '1',
+          criadaEm: DateTime.utc(2026, 11, 29),
+          dados: {'nivel_ataque': 429},
+          runas: const [],
+        ),
+      ]),
+    );
+
+    tester.view.physicalSize = const Size(400, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final jogador = Jogador(id: '1', nome: 'Mozaum');
+    final vm = RosterViewModel(
+      _FakeJogadoresRepository([jogador]),
+      _FakeFichasRepository(const []),
+      Papel.admin,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: DetalheView(jogador: jogador, papel: Papel.admin, vm: vm),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Histórico'), findsNothing);
+  });
+
+  testWidgets(
     'a long nickname does not push the editar action off the app bar',
     (tester) async {
       getIt.registerLazySingleton<FichasRepository>(

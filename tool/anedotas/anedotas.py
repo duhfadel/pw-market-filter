@@ -17,7 +17,9 @@ do Céu Arcano em `373,469`. Os nomes de NPC e item em português são os do
 nosso cliente onde foram confirmados; onde não foram, ficam marcados, nunca
 afirmados.
 
-`passos` é um por missão, na ordem em que o jogo as entrega. As marcas são as
+`passos` é um por marco da anedota, na ordem em que o jogo as entrega —
+alguns agrupam missões vizinhas, e as linhas mais longas (Arcano, Devoto)
+condensam a espinha em vez de listar cada missão. As marcas são as
 mesmas das Sagas: `**negrito**`, `` `coord` ``, `[texto](url)` e `*itálico*`
 para a ação que se executa na interface (*Meditar*).
 
@@ -397,7 +399,7 @@ REINOS.append({
         '**Céu do Crepúsculo VII–IX: os três Senhores em Modo História** — '
         'revisite o Senhor do Fogo Pyrathion, na Vila de Outono (`386,615`), o '
         'Senhor do Vento Tempestra, nas Ruínas Pedra de Névoa (`481,625`), e o '
-        'Senhor da Água Hydro, em Marévoa (`446,486`).',
+        'Senhor da Água Pelágius, na Floresta Reluzente (`471,536`).',
 
         '**Céu do Crepúsculo X: a Corte do Rei Shoka** — a última fase '
         'teleporta você para uma masmorra (a Corte do Rei Shoka), que você '
@@ -566,7 +568,7 @@ REINOS.append({
               'e alguns quebra-cabeças pelo caminho.',
     'comecar':
         'Com o **Céu Ápice no `10`**, fale com o **Apóstolo do Céu Divino '
-        'Yoshin**, em Quedanunca (`564,502`, na Cidade de Nicada), para subir '
+        'Yoshin**, em Quedanunca (`564,602`, na Cidade de Nicada), para subir '
         'ao Céu Majestoso. Aviso: muitos mobs daqui dão dano proporcional ao '
         'seu HP — vá com buffs, amuleto e poções.',
     'passos': [

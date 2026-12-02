@@ -78,6 +78,59 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('esconder uma coluna tira-a da tabela e grava no botão', (
+    tester,
+  ) async {
+    await _montar(
+      tester,
+      query: const {
+        'g': ['Principal'],
+        'p': ['0~Bardo~3~1~2~14~~duhit'],
+      },
+    );
+
+    // A coluna Artefato começa à vista.
+    expect(find.text('Artefato'), findsWidgets);
+    expect(find.text('Colunas'), findsOneWidget);
+
+    // Abrir o painel e desligar a Artefato.
+    await tester.tap(find.text('Colunas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CheckboxListTile).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fechar'));
+    await tester.pumpAndSettle();
+
+    // Sumiu da tabela, e o botão diz que uma está escondida.
+    expect(find.text('Artefato'), findsNothing);
+    expect(find.text('Colunas (−1)'), findsOneWidget);
+    // As outras ficam.
+    expect(find.text('Chave'), findsWidgets);
+  });
+
+  testWidgets('o atalho Só a Chave deixa só a coluna da Chave', (tester) async {
+    await _montar(
+      tester,
+      query: const {
+        'g': ['Principal'],
+        'p': ['0~Bardo~3~1~2~14~~duhit'],
+      },
+    );
+
+    await tester.tap(find.text('Colunas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Só a Chave'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fechar'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Artefato'), findsNothing);
+    expect(find.text('Arma'), findsNothing);
+    expect(find.text('Armadura'), findsNothing);
+    expect(find.text('Chave'), findsWidgets);
+    expect(find.text('Colunas (−3)'), findsOneWidget);
+  });
+
   testWidgets('tocar + e − numa entrada muda o número e o total', (
     tester,
   ) async {

@@ -88,7 +88,11 @@ class InstanciasMemoria {
       // vêm à parte, num segundo elemento da lista do topo (ver `gravar`).
       return grupos.isEmpty
           ? PlanoDeInstancias.inicial()
-          : PlanoDeInstancias(grupos: grupos, campos: campos);
+          : PlanoDeInstancias(
+              grupos: grupos,
+              campos: campos,
+              colunasVisiveis: _lerColunas(lido),
+            );
     } catch (_) {
       return PlanoDeInstancias.inicial();
     }
@@ -122,20 +126,32 @@ class InstanciasMemoria {
           ],
         },
     ];
+    final todasColunas = EntradaDeInstancia.values.every(
+      plano.colunasVisiveis.contains,
+    );
     _memoria.write(
       jsonEncode([
         ...grupos,
-        if (plano.campos.isNotEmpty)
+        // O objecto de config no fim: os campos e/ou as colunas escondidas.
+        // Só se escreve quando há algo que dizer — um plano com tudo à vista e
+        // sem campos não o gasta, e um ficheiro antigo sem ele lê tudo à vista.
+        if (plano.campos.isNotEmpty || !todasColunas)
           {
-            'campos': [
-              for (final c in plano.campos)
-                {
-                  'id': c.id,
-                  'nome': c.nome,
-                  'tipo': c.tipo.sigla,
-                  if (c.opcoes.isNotEmpty) 'opcoes': c.opcoes,
-                },
-            ],
+            if (plano.campos.isNotEmpty)
+              'campos': [
+                for (final c in plano.campos)
+                  {
+                    'id': c.id,
+                    'nome': c.nome,
+                    'tipo': c.tipo.sigla,
+                    if (c.opcoes.isNotEmpty) 'opcoes': c.opcoes,
+                  },
+              ],
+            if (!todasColunas)
+              'colunas': [
+                for (final e in EntradaDeInstancia.values)
+                  if (plano.colunasVisiveis.contains(e)) e.name,
+              ],
           },
       ]),
     );
@@ -171,6 +187,21 @@ class InstanciasMemoria {
       return campos;
     }
     return const [];
+  }
+
+  /// Lê as colunas à vista do objecto de config. Ausente, ou um conjunto
+  /// vazio, devolve todas — um ficheiro antigo mostra tudo à vista.
+  Set<EntradaDeInstancia> _lerColunas(List lido) {
+    for (final item in lido) {
+      if (item is! Map || item['colunas'] is! List) continue;
+      final lidas = <EntradaDeInstancia>{
+        for (final n in item['colunas'] as List)
+          for (final e in EntradaDeInstancia.values)
+            if (n == e.name) e,
+      };
+      return lidas.isEmpty ? PlanoDeInstancias.todasAsColunas : lidas;
+    }
+    return PlanoDeInstancias.todasAsColunas;
   }
 
   /// O que o botão *copiar link* põe na área de transferência.

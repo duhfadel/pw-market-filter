@@ -154,6 +154,18 @@ class InstanciasViewModel extends Cubit<PlanoDeInstancias> {
   void ordenarPor(EntradaDeInstancia entrada) =>
       emit(state.ordenandoPor(entrada));
 
+  // --- colunas à vista ---
+
+  /// Liga ou desliga uma coluna. **Grava**, ao contrário de ordenar: esconder
+  /// uma coluna é uma escolha que o dono quer de volta amanhã e no link, não
+  /// uma vista que se desfaz ao recarregar.
+  void alternarColuna(EntradaDeInstancia coluna) =>
+      _emitirEGravar(state.alternandoColuna(coluna));
+
+  /// Os atalhos *Só a Chave / Entradas / Tudo*: põe a vista exacta de uma vez.
+  void aplicarColunas(Set<EntradaDeInstancia> colunas) =>
+      _emitirEGravar(state.comColunas(colunas));
+
   String get link => _memoria.link(state);
 
   void _emitirEGravar(PlanoDeInstancias novo) {

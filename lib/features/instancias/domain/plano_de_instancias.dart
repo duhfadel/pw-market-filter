@@ -60,6 +60,7 @@ class PlanoDeInstancias {
     required this.grupos,
     this.ordem = const OrdemDeEntrada(),
     this.campos = const [],
+    this.colunasVisiveis = todasAsColunas,
   });
 
   final List<GrupoDeInstancias> grupos;
@@ -69,6 +70,60 @@ class PlanoDeInstancias {
   /// a ferramenta não previu. Globais ao plano: cada um aparece em todos os
   /// personagens. Ver [CampoPersonalizado].
   final List<CampoPersonalizado> campos;
+
+  /// Quais das colunas fixas a tabela desenha. **A parede de números é o
+  /// problema que isto resolve**: quem só quer ver a Chave hoje esconde as
+  /// três entradas, e a tabela respira. Viaja no link e fica gravada — quem
+  /// abre o seu link vê a mesma vista.
+  ///
+  /// Vazio nunca: esconder a última coluna não faz sentido, portanto a tela
+  /// recusa o último desligar. Um plano antigo, sem este dado, mostra todas —
+  /// o padrão [todasAsColunas].
+  final Set<EntradaDeInstancia> colunasVisiveis;
+
+  /// O padrão: todas as colunas à vista, como a ferramenta sempre fez. Um
+  /// `const Set` para servir de valor por omissão do construtor.
+  static const todasAsColunas = {
+    EntradaDeInstancia.artefato,
+    EntradaDeInstancia.arma,
+    EntradaDeInstancia.armadura,
+    EntradaDeInstancia.chave,
+  };
+
+  /// A cópia que carrega tudo o que não muda. **Existe para o campo não
+  /// morrer na travessia**: antes, cada método construía o plano à mão com
+  /// `ordem:` e `campos:`, e bastava esquecer um — como o `ordenandoPor`
+  /// esquecia `campos` — para o perder em silêncio na próxima gravação.
+  PlanoDeInstancias copyWith({
+    List<GrupoDeInstancias>? grupos,
+    OrdemDoPlano? ordem,
+    List<CampoPersonalizado>? campos,
+    Set<EntradaDeInstancia>? colunasVisiveis,
+  }) => PlanoDeInstancias(
+    grupos: grupos ?? this.grupos,
+    ordem: ordem ?? this.ordem,
+    campos: campos ?? this.campos,
+    colunasVisiveis: colunasVisiveis ?? this.colunasVisiveis,
+  );
+
+  /// Liga ou desliga uma coluna. **Nunca deixa a tabela sem nenhuma**: tirar
+  /// a última é recusado, porque uma tabela de zero colunas não diz nada e o
+  /// botão que a esvaziaria ensina a desconfiar dos que fazem.
+  PlanoDeInstancias alternandoColuna(EntradaDeInstancia coluna) {
+    final nova = {...colunasVisiveis};
+    if (nova.contains(coluna)) {
+      if (nova.length == 1) return this;
+      nova.remove(coluna);
+    } else {
+      nova.add(coluna);
+    }
+    return copyWith(colunasVisiveis: nova);
+  }
+
+  /// Põe a vista exacta — os atalhos *Só a Chave*, *Entradas*, *Tudo*. Um
+  /// conjunto vazio é ignorado, pela mesma razão de [alternandoColuna].
+  PlanoDeInstancias comColunas(Set<EntradaDeInstancia> colunas) =>
+      colunas.isEmpty ? this : copyWith(colunasVisiveis: colunas);
 
   /// O nome do grupo que nasce sozinho com uma lista nova. Genérico de
   /// propósito: a pessoa renomeia-o se quiser, e quem nunca criar um segundo
@@ -115,7 +170,7 @@ class PlanoDeInstancias {
       grupos.fold(0, (soma, g) => soma + g.total(entrada));
 
   PlanoDeInstancias _com(List<GrupoDeInstancias> novos) =>
-      PlanoDeInstancias(grupos: novos, ordem: ordem, campos: campos);
+      copyWith(grupos: novos);
 
   // --- campos personalizados ---
 
@@ -135,9 +190,7 @@ class PlanoDeInstancias {
     while (usadas.contains(id)) {
       id = _idDeCampo(++n);
     }
-    return PlanoDeInstancias(
-      grupos: grupos,
-      ordem: ordem,
+    return copyWith(
       campos: [
         ...campos,
         CampoPersonalizado(id: id, nome: limpo, tipo: tipo, opcoes: opcoes),
@@ -148,9 +201,7 @@ class PlanoDeInstancias {
   PlanoDeInstancias renomeandoCampo(String campoId, String nome) {
     final limpo = nome.trim();
     if (limpo.isEmpty) return this;
-    return PlanoDeInstancias(
-      grupos: grupos,
-      ordem: ordem,
+    return copyWith(
       campos: [
         for (final c in campos)
           if (c.id == campoId) c.renomeado(limpo) else c,
@@ -161,12 +212,11 @@ class PlanoDeInstancias {
   /// Apaga um campo **e limpa o valor dele em todos os personagens** — senão
   /// ficariam valores órfãos de um campo que já não existe, a pesar no link
   /// e no ficheiro sem nada os mostrar.
-  PlanoDeInstancias semOCampo(String campoId) => PlanoDeInstancias(
+  PlanoDeInstancias semOCampo(String campoId) => copyWith(
     grupos: [
       for (final g in grupos)
         g.com([for (final p in g.personagens) p.semOCampo(campoId)]),
     ],
-    ordem: ordem,
     campos: [
       for (final c in campos)
         if (c.id != campoId) c,
@@ -217,10 +267,7 @@ class PlanoDeInstancias {
         if (i != grupo) grupos[i],
     ];
     return sobra.isEmpty
-        ? PlanoDeInstancias(
-            grupos: const [GrupoDeInstancias(nome: nomeInicial)],
-            ordem: ordem,
-          )
+        ? copyWith(grupos: const [GrupoDeInstancias(nome: nomeInicial)])
         : _com(sobra);
   }
 
@@ -347,15 +394,13 @@ class PlanoDeInstancias {
 
   /// Um toque no cabeçalho de uma coluna. Ordena dentro de cada grupo; tocar
   /// outra vez na mesma volta à ordem de entrada.
-  PlanoDeInstancias ordenandoPor(EntradaDeInstancia entrada) =>
-      PlanoDeInstancias(
-        grupos: grupos,
-        ordem:
-            ordem is OrdemPorEntrada &&
-                (ordem as OrdemPorEntrada).entrada == entrada
-            ? const OrdemDeEntrada()
-            : OrdemPorEntrada(entrada),
-      );
+  PlanoDeInstancias ordenandoPor(EntradaDeInstancia entrada) => copyWith(
+    ordem:
+        ordem is OrdemPorEntrada &&
+            (ordem as OrdemPorEntrada).entrada == entrada
+        ? const OrdemDeEntrada()
+        : OrdemPorEntrada(entrada),
+  );
 
   PlanoDeInstancias _trocandoGrupo(int grupo, GrupoDeInstancias novo) => _com([
     for (var i = 0; i < grupos.length; i++)

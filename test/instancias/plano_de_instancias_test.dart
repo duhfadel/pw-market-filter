@@ -128,6 +128,56 @@ void main() {
     expect(_nomes(volta, 0), ['duhit', 'farmante']);
   });
 
+  group('colunas à vista', () {
+    test('o padrão é as quatro colunas', () {
+      expect(_plano().colunasVisiveis, PlanoDeInstancias.todasAsColunas);
+      expect(PlanoDeInstancias.todasAsColunas.length, 4);
+    });
+
+    test('alternar liga e desliga uma coluna', () {
+      final sem = _plano().alternandoColuna(EntradaDeInstancia.artefato);
+      expect(sem.colunasVisiveis.contains(EntradaDeInstancia.artefato), isFalse);
+      expect(sem.colunasVisiveis.contains(EntradaDeInstancia.chave), isTrue);
+
+      final volta = sem.alternandoColuna(EntradaDeInstancia.artefato);
+      expect(volta.colunasVisiveis, PlanoDeInstancias.todasAsColunas);
+    });
+
+    test('alternar nunca esvazia: a última coluna não se desliga', () {
+      var p = _plano().comColunas(const {EntradaDeInstancia.chave});
+      expect(p.colunasVisiveis, const {EntradaDeInstancia.chave});
+      p = p.alternandoColuna(EntradaDeInstancia.chave);
+      expect(
+        p.colunasVisiveis,
+        const {EntradaDeInstancia.chave},
+        reason: 'desligar a única ligada não faz nada',
+      );
+    });
+
+    test('comColunas põe um conjunto exacto e ignora o vazio', () {
+      final so = _plano().comColunas(const {
+        EntradaDeInstancia.arma,
+        EntradaDeInstancia.chave,
+      });
+      expect(so.colunasVisiveis, const {
+        EntradaDeInstancia.arma,
+        EntradaDeInstancia.chave,
+      });
+      expect(
+        so.comColunas(const {}).colunasVisiveis,
+        so.colunasVisiveis,
+        reason: 'um conjunto vazio é ignorado',
+      );
+    });
+
+    test('as colunas sobrevivem a copiar o plano por outra via', () {
+      final so = _plano().comColunas(const {EntradaDeInstancia.chave});
+      // Ordenar é uma das vias que recria o plano: as colunas têm de viajar.
+      final ordenado = so.ordenandoPor(EntradaDeInstancia.chave);
+      expect(ordenado.colunasVisiveis, const {EntradaDeInstancia.chave});
+    });
+  });
+
   test('contar e renomear mexem no personagem certo do grupo certo', () {
     final p = _plano();
     final c = p.contando(const Morada(1, 0), EntradaDeInstancia.chave, 9);

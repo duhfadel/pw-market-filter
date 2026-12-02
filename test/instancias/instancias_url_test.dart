@@ -156,4 +156,37 @@ void main() {
       ['a', 'b'],
     );
   });
+
+  group('colunas à vista viajam no col=', () {
+    PlanoDeInstancias planoBase() => PlanoDeInstancias(
+      grupos: [
+        GrupoDeInstancias(
+          nome: 'Principal',
+          personagens: [_p('duhit', 'Bardo', chave: 14)],
+        ),
+      ],
+    );
+
+    test('tudo à vista não escreve o parâmetro', () {
+      expect(encodeInstancias(planoBase()).contains('col='), isFalse);
+    });
+
+    test('um subconjunto escreve e volta', () {
+      final so = planoBase().comColunas(const {
+        EntradaDeInstancia.arma,
+        EntradaDeInstancia.chave,
+      });
+      expect(encodeInstancias(so).contains('col='), isTrue);
+      expect(_ida(so)!.colunasVisiveis, so.colunasVisiveis);
+    });
+
+    test('um link sem col= abre com as quatro colunas', () {
+      // Os links antigos não têm o parâmetro — têm de mostrar tudo.
+      final v = decodeInstancias(
+        _q('g=Principal&p=0~Bardo~0~0~0~14~~duhit'),
+        classesConhecidas: _classes,
+      )!;
+      expect(v.colunasVisiveis, PlanoDeInstancias.todasAsColunas);
+    });
+  });
 }

@@ -46,6 +46,14 @@ List<CampoPersonalizado> _camposColuna(List<CampoPersonalizado> campos) => [
     if (c.tipo != CampoTipo.nota) c,
 ];
 
+/// As colunas de número à vista, na ordem do enum. O que o seletor de colunas
+/// decide: esconder uma tira-a do cabeçalho, das linhas, dos subtotais e do
+/// total de uma vez — é o que limpa a parede de números.
+List<EntradaDeInstancia> _colunasVisiveis(PlanoDeInstancias plano) => [
+  for (final e in EntradaDeInstancia.values)
+    if (plano.colunasVisiveis.contains(e)) e,
+];
+
 /// O que o arrastar carrega: a morada de origem de um personagem.
 typedef _Arrasto = Morada;
 
@@ -394,7 +402,7 @@ class _Cabecalho extends StatelessWidget {
           const SizedBox(width: _larguraNome)
         else
           const Expanded(child: SizedBox()),
-        for (final entrada in EntradaDeInstancia.values)
+        for (final entrada in _colunasVisiveis(plano))
           SizedBox(
             width: _coluna(compacto, comprimido: comprimido),
             child: _BotaoDeColuna(
@@ -539,6 +547,7 @@ class _Grupo extends StatelessWidget {
   /// dentro da célula — um nome `Expanded` não cabe num scroll horizontal, e
   /// por isso o `nomeFixo` fixa a coluna de identidade.
   Widget _tabela(GrupoDeInstancias g, List<PersonagemDeInstancia> ordenados) {
+    final colunasEntrada = _colunasVisiveis(plano);
     final conteudo = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -588,6 +597,7 @@ class _Grupo extends StatelessWidget {
                 aoPegarDiaria: aoPegarDiaria,
                 campos: campos,
                 colunas: colunas,
+                colunasEntrada: colunasEntrada,
                 nomeFixo: nomeFixo,
                 comprimido: comprimido,
                 aoDefinirExtra: aoDefinirExtra,
@@ -601,6 +611,7 @@ class _Grupo extends StatelessWidget {
             grupo: g,
             compacto: compacto,
             colunas: colunas,
+            colunasEntrada: colunasEntrada,
             nomeFixo: nomeFixo,
             comprimido: comprimido,
           ),
@@ -611,7 +622,7 @@ class _Grupo extends StatelessWidget {
 
     final larguraFixa =
         _larguraNome +
-        EntradaDeInstancia.values.length * _colunaDeNumero +
+        _colunasVisiveis(plano).length * _colunaDeNumero +
         colunas.fold(0.0, (s, c) => s + _larguraCampoColuna(c)) +
         _colunaDoBotao(false) * 2 +
         8;
@@ -668,6 +679,7 @@ class _Grupo extends StatelessWidget {
                 ),
                 _BarraDaDungeon(
                   grupo: g,
+                  colunasEntrada: _colunasVisiveis(plano),
                   aoFinalizar: (e) => aoFinalizarDungeon(grupo, e),
                 ),
               ],
@@ -928,37 +940,53 @@ class _BotaoDaDiaria extends StatelessWidget {
 /// podem, e apaga-se quando ninguém pode — um botão que não faz nada ensina a
 /// desconfiar dos que fazem, a mesma regra da coleta diária.
 class _BarraDaDungeon extends StatelessWidget {
-  const _BarraDaDungeon({required this.grupo, required this.aoFinalizar});
+  const _BarraDaDungeon({
+    required this.grupo,
+    required this.colunasEntrada,
+    required this.aoFinalizar,
+  });
 
   final GrupoDeInstancias grupo;
+
+  /// As colunas à vista: um botão de dungeon só aparece para a entrada cuja
+  /// coluna está ligada. Esconder as três esconde a barra inteira — senão
+  /// ficaria um rótulo *Finalizar dungeon:* sobre nada.
+  final List<EntradaDeInstancia> colunasEntrada;
   final void Function(EntradaDeInstancia) aoFinalizar;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(10, 0, 12, 10),
-    child: Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        const Text(
-          'Finalizar dungeon:',
-          style: TextStyle(
-            color: PWColors.textMuted,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
+  Widget build(BuildContext context) {
+    final entradas = [
+      for (final e in EntradaDeInstancia.entradas)
+        if (colunasEntrada.contains(e)) e,
+    ];
+    if (entradas.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(10, 0, 12, 10),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const Text(
+            'Finalizar dungeon:',
+            style: TextStyle(
+              color: PWColors.textMuted,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        for (final e in EntradaDeInstancia.entradas)
-          _BotaoDeDungeon(
-            entrada: e,
-            podem: grupo.podemDungeon(e),
-            aoFinalizar: () => aoFinalizar(e),
-          ),
-      ],
-    ),
-  );
+          for (final e in entradas)
+            _BotaoDeDungeon(
+              entrada: e,
+              podem: grupo.podemDungeon(e),
+              aoFinalizar: () => aoFinalizar(e),
+            ),
+        ],
+      ),
+    );
+  }
 }
 
 class _BotaoDeDungeon extends StatelessWidget {
@@ -1076,6 +1104,7 @@ class _Linha extends StatelessWidget {
     required this.aoPegarDiaria,
     required this.campos,
     required this.colunas,
+    required this.colunasEntrada,
     required this.nomeFixo,
     this.comprimido = false,
     required this.aoDefinirExtra,
@@ -1093,6 +1122,9 @@ class _Linha extends StatelessWidget {
   final void Function(Morada) aoPegarDiaria;
   final List<CampoPersonalizado> campos;
   final List<CampoPersonalizado> colunas;
+
+  /// As colunas de número à vista — o que o seletor de colunas deixou ligado.
+  final List<EntradaDeInstancia> colunasEntrada;
   final bool nomeFixo;
   final void Function(Morada, String, String?) aoDefinirExtra;
 
@@ -1144,7 +1176,7 @@ class _Linha extends StatelessWidget {
                 ),
               ),
             ],
-            for (final entrada in EntradaDeInstancia.values)
+            for (final entrada in colunasEntrada)
               SizedBox(
                 width: _coluna(compacto, comprimido: comprimido),
                 child: _Campo(
@@ -1568,6 +1600,7 @@ class _Subtotal extends StatelessWidget {
   const _Subtotal({
     required this.grupo,
     required this.compacto,
+    required this.colunasEntrada,
     this.colunas = const [],
     this.nomeFixo = false,
     this.comprimido = false,
@@ -1575,6 +1608,7 @@ class _Subtotal extends StatelessWidget {
   final GrupoDeInstancias grupo;
   final bool compacto;
   final List<CampoPersonalizado> colunas;
+  final List<EntradaDeInstancia> colunasEntrada;
   final bool nomeFixo;
   final bool comprimido;
 
@@ -1600,7 +1634,7 @@ class _Subtotal extends StatelessWidget {
             SizedBox(width: _larguraNome - 10, child: rotulo)
           else
             Expanded(child: rotulo),
-          for (final entrada in EntradaDeInstancia.values)
+          for (final entrada in colunasEntrada)
             SizedBox(
               width: _coluna(compacto, comprimido: comprimido),
               child: Text(
@@ -1671,7 +1705,7 @@ class _TotalGeral extends StatelessWidget {
       child: Row(
         children: [
           Expanded(child: rotulo),
-          for (final entrada in EntradaDeInstancia.values)
+          for (final entrada in _colunasVisiveis(plano))
             SizedBox(
               width: _coluna(compacto),
               child: Text(

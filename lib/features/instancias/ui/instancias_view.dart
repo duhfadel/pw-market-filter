@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/di/injection.dart';
 import '../../../core/rotas.dart' as rotas;
 import '../../../core/theme/pw_colors.dart';
+import '../../../core/widgets/game_icon.dart';
 import '../../ads/ad_slot.dart';
 import '../../home/ui/widgets/cabecalho.dart';
 import '../domain/entrada_de_instancia.dart';
@@ -109,6 +110,21 @@ class _Conteudo extends StatelessWidget {
       isScrollControlled: true,
       builder: (folha) =>
           BlocProvider.value(value: vm, child: const GerirCampos()),
+    );
+  }
+
+  /// O painel de colunas à vista: um interruptor por coluna, mais os atalhos
+  /// *Só a Chave / Entradas / Tudo*. Esconder colunas é a resposta à tabela
+  /// poluída — quem só quer saber de chaves esconde as três entradas.
+  ///
+  /// Vive num diálogo com o seu próprio `BlocBuilder` para os interruptores
+  /// reagirem ao toque sem fechar, e a escolha **grava** e viaja no link.
+  Future<void> _escolherColunas(BuildContext context) async {
+    final vm = context.read<InstanciasViewModel>();
+    await showDialog<void>(
+      context: context,
+      builder: (dialogo) =>
+          BlocProvider.value(value: vm, child: const _EscolherColunas()),
     );
   }
 
@@ -279,6 +295,7 @@ class _Conteudo extends StatelessWidget {
               plano: plano,
               aoNovoGrupo: () => unawaited(_novoGrupo(context)),
               aoNovoCampo: () => unawaited(_gerirCampos(context)),
+              aoColunas: () => unawaited(_escolherColunas(context)),
               aoCopiar: () => unawaited(_copiarLink(context)),
             ),
           ),
@@ -380,41 +397,163 @@ class _Acoes extends StatelessWidget {
     required this.plano,
     required this.aoNovoGrupo,
     required this.aoNovoCampo,
+    required this.aoColunas,
     required this.aoCopiar,
   });
 
   final PlanoDeInstancias plano;
   final VoidCallback aoNovoGrupo;
   final VoidCallback aoNovoCampo;
+  final VoidCallback aoColunas;
   final VoidCallback aoCopiar;
 
   @override
-  Widget build(BuildContext context) => Wrap(
-    spacing: 10,
-    runSpacing: 10,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    children: [
-      FilledButton.icon(
-        onPressed: aoNovoGrupo,
-        icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-        label: const Text('Grupo'),
-      ),
-      // O construtor de campos: dá o nome e o tipo, e o campo aparece em
-      // todos os personagens. Ver `CamposDoPersonagem`.
-      OutlinedButton.icon(
-        onPressed: aoNovoCampo,
-        icon: const Icon(Icons.playlist_add, size: 18),
-        label: Text(
-          plano.campos.isEmpty ? 'Campo' : 'Campos (${plano.campos.length})',
+  Widget build(BuildContext context) {
+    // Quantas colunas estão à vista das quatro — só se diz quando há alguma
+    // escondida; com tudo à vista o botão é só *Colunas*, para não anunciar um
+    // estado que é o normal.
+    final escondidas =
+        EntradaDeInstancia.values.length - plano.colunasVisiveis.length;
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        FilledButton.icon(
+          onPressed: aoNovoGrupo,
+          icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+          label: const Text('Grupo'),
         ),
-      ),
-      if (!plano.vazio)
-        TextButton.icon(
-          onPressed: aoCopiar,
-          icon: const Icon(Icons.link, size: 17),
-          label: const Text('Copiar link'),
+        // O construtor de campos: dá o nome e o tipo, e o campo aparece em
+        // todos os personagens. Ver `CamposDoPersonagem`.
+        OutlinedButton.icon(
+          onPressed: aoNovoCampo,
+          icon: const Icon(Icons.playlist_add, size: 18),
+          label: Text(
+            plano.campos.isEmpty ? 'Campo' : 'Campos (${plano.campos.length})',
+          ),
         ),
-    ],
+        OutlinedButton.icon(
+          onPressed: aoColunas,
+          icon: const Icon(Icons.view_column_outlined, size: 18),
+          label: Text(escondidas == 0 ? 'Colunas' : 'Colunas (−$escondidas)'),
+        ),
+        if (!plano.vazio)
+          TextButton.icon(
+            onPressed: aoCopiar,
+            icon: const Icon(Icons.link, size: 17),
+            label: const Text('Copiar link'),
+          ),
+      ],
+    );
+  }
+}
+
+/// O diálogo de colunas à vista.
+///
+/// **Esconder nunca esvazia a tabela**: o último interruptor ligado fica
+/// desligado-de-tocar, a mesma rede de `PlanoDeInstancias.alternandoColuna`,
+/// dita em voz alta aqui para quem toca perceber porquê.
+class _EscolherColunas extends StatelessWidget {
+  const _EscolherColunas();
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.read<InstanciasViewModel>();
+    return BlocBuilder<InstanciasViewModel, PlanoDeInstancias>(
+      builder: (context, plano) {
+        final visiveis = plano.colunasVisiveis;
+        final soUma = visiveis.length == 1;
+        return AlertDialog(
+          backgroundColor: PWColors.surface,
+          title: const Text('Colunas à vista'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final e in EntradaDeInstancia.values)
+                CheckboxListTile(
+                  value: visiveis.contains(e),
+                  // O único ligado não se pode desligar — a tabela tem sempre
+                  // ao menos uma coluna de números.
+                  onChanged: (soUma && visiveis.contains(e))
+                      ? null
+                      : (_) => vm.alternarColuna(e),
+                  contentPadding: EdgeInsets.zero,
+                  dense: true,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  secondary: ItemIcon(e.itemId, size: 24),
+                  title: Text(e.curto),
+                  subtitle: Text(
+                    e.nome,
+                    style: const TextStyle(
+                      color: PWColors.textMuted,
+                      fontSize: 11,
+                    ),
+                  ),
+                ),
+              const SizedBox(height: 10),
+              const Text(
+                'Atalhos',
+                style: TextStyle(
+                  color: PWColors.textMuted,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _AtalhoDeColuna(
+                    rotulo: 'Só a Chave',
+                    aoTocar: () =>
+                        vm.aplicarColunas(const {EntradaDeInstancia.chave}),
+                  ),
+                  _AtalhoDeColuna(
+                    rotulo: 'Entradas',
+                    aoTocar: () => vm.aplicarColunas(const {
+                      EntradaDeInstancia.artefato,
+                      EntradaDeInstancia.arma,
+                      EntradaDeInstancia.armadura,
+                    }),
+                  ),
+                  _AtalhoDeColuna(
+                    rotulo: 'Tudo',
+                    aoTocar: () =>
+                        vm.aplicarColunas(PlanoDeInstancias.todasAsColunas),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Fechar'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _AtalhoDeColuna extends StatelessWidget {
+  const _AtalhoDeColuna({required this.rotulo, required this.aoTocar});
+
+  final String rotulo;
+  final VoidCallback aoTocar;
+
+  @override
+  Widget build(BuildContext context) => OutlinedButton(
+    onPressed: aoTocar,
+    style: OutlinedButton.styleFrom(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      visualDensity: VisualDensity.compact,
+    ),
+    child: Text(rotulo, style: const TextStyle(fontSize: 12.5)),
   );
 }
 

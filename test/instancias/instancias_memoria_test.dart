@@ -111,4 +111,43 @@ void main() {
     expect(link, contains('duhit'));
     expect(link, contains('Principal'));
   });
+
+  group('colunas à vista', () {
+    test('um subconjunto sobrevive a gravar e ler', () {
+      final g = _Gaveta();
+      final so = PlanoDeInstancias(
+        grupos: [
+          GrupoDeInstancias(
+            nome: 'Principal',
+            personagens: [_p('duhit', 'Bardo', chave: 14)],
+          ),
+        ],
+      ).comColunas(const {EntradaDeInstancia.chave});
+      InstanciasMemoria(g).gravar(so);
+      final lido = InstanciasMemoria(g).ler(classesConhecidas: _classes);
+      expect(lido.colunasVisiveis, const {EntradaDeInstancia.chave});
+    });
+
+    test('tudo à vista não escreve a chave colunas no ficheiro', () {
+      final g = _Gaveta();
+      InstanciasMemoria(g).gravar(
+        PlanoDeInstancias(
+          grupos: [
+            GrupoDeInstancias(
+              nome: 'Principal',
+              personagens: [_p('duhit', 'Bardo', chave: 14)],
+            ),
+          ],
+        ),
+      );
+      expect(g.valor!.contains('colunas'), isFalse);
+    });
+
+    test('um ficheiro antigo sem colunas lê-se com as quatro', () {
+      final g = _Gaveta('[{"nome":"Principal","personagens":['
+          '{"nome":"duhit","classe":"Bardo","chave":14}]}]');
+      final lido = InstanciasMemoria(g).ler(classesConhecidas: _classes);
+      expect(lido.colunasVisiveis, PlanoDeInstancias.todasAsColunas);
+    });
+  });
 }

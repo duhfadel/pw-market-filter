@@ -49,6 +49,11 @@ const _campoParam = 'cf';
 const _opcaoParam = 'co';
 const _valorParam = 'x';
 
+/// As colunas à vista, pelos nomes do enum separados por vírgula —
+/// `col=artefato,chave`. **Só viaja quando não são todas**: um plano com tudo
+/// à vista não gasta o parâmetro, e um link antigo sem ele mostra todas.
+const _colunaParam = 'col';
+
 const maximoDeCampos = 40;
 
 /// Quantos campos vêm antes do nome do personagem: o índice do grupo, a
@@ -70,6 +75,15 @@ String encodeInstancias(PlanoDeInstancias plano) {
   final grupos = plano.grupos.take(maximoDeGrupos).toList();
   for (final g in grupos) {
     partes.add('$_grupoParam=${Uri.encodeQueryComponent(g.nome)}');
+  }
+
+  // As colunas, só quando não são todas.
+  if (!EntradaDeInstancia.values.every(plano.colunasVisiveis.contains)) {
+    final nomes = [
+      for (final e in EntradaDeInstancia.values)
+        if (plano.colunasVisiveis.contains(e)) e.name,
+    ].join(',');
+    partes.add('$_colunaParam=$nomes');
   }
 
   // Os campos personalizados primeiro, para a lista de `cf` chegar na ordem
@@ -218,7 +232,22 @@ PlanoDeInstancias? decodeInstancias(
         ),
     ],
     campos: campos,
+    colunasVisiveis: _lerColunas(query),
   );
+}
+
+/// Lê o `col=`: os nomes do enum separados por vírgula. Um nome que o site
+/// não conhece cai; um conjunto vazio (ou o parâmetro ausente) devolve todas,
+/// que é o que faz um link antigo mostrar tudo.
+Set<EntradaDeInstancia> _lerColunas(Map<String, List<String>> query) {
+  final cru = (query[_colunaParam] ?? const <String>[]).firstOrNull;
+  if (cru == null) return PlanoDeInstancias.todasAsColunas;
+  final lidas = <EntradaDeInstancia>{
+    for (final n in cru.split(','))
+      for (final e in EntradaDeInstancia.values)
+        if (e.name == n) e,
+  };
+  return lidas.isEmpty ? PlanoDeInstancias.todasAsColunas : lidas;
 }
 
 /// Um personagem meio-lido, antes de os valores dos campos lhe serem

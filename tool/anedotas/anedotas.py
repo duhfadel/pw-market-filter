@@ -745,6 +745,299 @@ ARCOS_EXTRA = [
         'nota': "**Arco do Yggdrasil, ligado ao Céu Soberano e à Crônica dos Deuses** — as três correm juntas.",
     },
     {
+        'slug': 'viagem-ao-mundo-1',
+        'nome': 'Viagem ao Mundo · 1ª Raiz',
+        'ceu': 'majestoso',
+        'requisito': 'Céu Majestoso — a missão Chamado ao Céu Majestoso, '
+                     'entregue sozinha ao subir o Limite, abre a 1ª Raiz de '
+                     'Quedanunca',
+        'resumo': 'O sistema de atividades da 1ª Raiz de Quedanunca (expansão '
+                  'Yggdrasil): seis tipos de desafio espalhados pelo mapa — '
+                  'paisagens, monstros com tesouro, fogueiras, explorações e '
+                  'trinta enigmas —, cada um valendo pontos para trocar por '
+                  'recompensas e títulos. Tudo se faz uma vez por personagem.',
+        'rotulo_comecar': 'Como funciona',
+        'comecar':
+            '**Os desafios aparecem como símbolos no mapa e no minimapa**, e '
+            'concluí-los junta pontos; os pontos viram recompensas e títulos '
+            'numa janela própria. Cada desafio dá para fazer **uma vez por '
+            'personagem**.\n'
+            '**Dia, noite e clima mudam o que aparece.** Nesta região o ciclo '
+            'do dia dura `8` horas, e o tempo alterna ensolarado e chuvoso (a '
+            'chuva dura `5` minutos a cada `2` horas). Alguns enigmas só '
+            'surgem de dia, outros de noite — se um não aparece, pode ser a '
+            'hora errada.\n'
+            '**São seis tipos de atividade:** *Paisagem* (chegar ao mirante e '
+            'fotografar com a câmera do jogo — não é print), *Monstros* (um '
+            'grupo guarda um baú; a chave cai deles), *Missões* (uma cadeia de '
+            'NPC), *Fogueira* (pontos de teleporte), *Exploração* (cavar os '
+            'itens marcados) e *Enigmas* (as missões especiais).',
+        'rotulo_passos': 'As atividades e os enigmas',
+        'passos': [
+            '**Paisagem** — vá ao mirante, e quando a cena aparecer clique no '
+            'ícone da câmera (a do jogo, não um print). Cinco pontos: Floresta '
+            'Vidal `224,724(10)`, Palácio Marinho `210,741(1)`, As Moiras '
+            '`263,731(10)`, Altar do Fogo `210,669(13)` e Área Proibida '
+            '`240,675(12)`.',
+
+            '**Monstros** — mate o monstro para dropar a **Chave do Tesouro do '
+            'Dragão**, abra o **Tesouro Secreto do Dragão** e clique com o '
+            'botão direito no item recebido para contar. Seis: Dragão '
+            'Verdejante `257,748(11)`, Cipó da Yggdrasil `261,737(9)`, Alce '
+            'Unicórnio `280,717(11)`, Gênio das Árvores `238,708(11)`, Gênio '
+            'das Flores `231,670(12)` e outro Cipó da Yggdrasil `208,716(10)`.',
+
+            '**Missões** — não têm coordenada própria: completar a anedota '
+            '**CO: Prelúdio do Destino** (seis missões — Corpo Original, '
+            'Anomalia, Sonho, Memórias, Reencarnação e a "vermelho") fecha de '
+            'uma vez todos os desafios de Missão da 1ª Raiz.',
+
+            '**Fogueiras** — vá à coordenada e aceite a missão na **Pedra de '
+            'Teleporte**; descobri-la já conta. Sete, nos templos: Deus da '
+            'Caça `273,716(18)`, Templo da Escuridão `287,695(18)`, Templo do '
+            'Gelo `272,677(24)`, Templo da Luz `215,685(28)`, Templo dos '
+            'Trovões `221,713(21)`, Templo do Céu `223,740(43)` e Poço de Ur '
+            '`271,728(10)`.',
+
+            '**Exploração** — simples: vá à coordenada e cave o item. Vinte '
+            'pontos: `290,748(21)`, `274,748(9)`, `246,738(11)`, '
+            '`213,745(17)`, `201,750(1)`, `259,712(11)`, `293,710(13)`, '
+            '`287,702(14)`, `257,690(12)`, `279,661(17)`, `249,653(32)`, '
+            '`203,728(14)`, `208,669(11)`, `213,685(20)`, `220,692(13)`, '
+            '`221,714(11)`, `236,689(14)`, `249,678(14)`, `282,719(11)` e '
+            '`235,705(11)`.',
+
+            '**Enigma · Círculo Ritual** — ao cavar, nascem **cinco círculos** '
+            'à sua volta; passe por cima de cada um para acumular os cinco '
+            'buffs (aparecem abaixo do alvo). Não há ordem fixa — decore até '
+            'juntar os cinco. Cinco pontos: `244,745(10)`, `249,691(10)`, '
+            '`252,714(11)`, `237,714(10)` e `274,733(9)`.',
+
+            '**Enigma · Força Magnética** — nasce um círculo no chão com uma '
+            '**flecha** que muda de direção a cada poucos segundos. Vire o '
+            'personagem para a flecha **dez vezes seguidas**; errar reinicia. '
+            'Cinco pontos: `244,737(10)`, `238,676(12)`, `246,690(10)`, '
+            '`245,705(10)` e `266,713(10)`.',
+
+            '**Enigma · Espalhado em Todo Lugar** *(só de noite)* — a tela '
+            'mostra uma **constelação com pontos numerados** e você vira um '
+            '**Pincel Estelar**: trace a figura passando pelos pontos no chão. '
+            'Clicar no pincel abre uma régua de `5` níveis de força (mais à '
+            'direita, salto maior); gire a câmera e use `W A S D`. Cada ponto '
+            'certo dá um buff para acompanhar. Cinco pontos: `223,677(10)`, '
+            '`274,668(16)`, `224,707(10)`, `290,722(12)` e `243,733(10)`.',
+
+            '**Enigma · 5 Elementos e 4 Colunas** — aparecem **quatro '
+            'elementos** perto de você e faltam os outros. Use o **Laço '
+            'Yin-Yang** para puxar o elemento que *gera* o que falta, pelo '
+            'ciclo: Madeira → Fogo, Fogo → Terra, Terra → Metal, Metal → Água, '
+            'Água → Madeira (falta Fogo? puxe Madeira). Cinco pontos: '
+            '`252,711(10)`, `262,727(10)`, `213,706(12)`, `232,700(10)` e '
+            '`278,696(10)`.',
+
+            '**Enigma · Caminho da Melodia** — cave o item e você é '
+            'teleportado uns `50` m. Mate o **Poder da Melodia Vermelho** em '
+            'até `120` s e volte ao ponto inicial em `15` s; ao voltar nasce o '
+            '**Poder da Melodia Verde**, que só toma dano se você estiver '
+            'sobre o ponto de partida. Cinco pontos: `257,695(10)`, '
+            '`233,719(10)`, `224,724(9)`, `278,725(10)` e `282,711(10)`.',
+
+            '**Enigma · Oráculo Maravilhoso** — colha plantas até chegar à '
+            '**Genealidade exata** que a missão pede (passar ou faltar '
+            'reinicia). Cada planta diz o que faz: *Fruto* `+1`, *Videira* '
+            '`+2`, *Flor* dobra os pontos atuais (`×2`) — faça a conta antes '
+            'de colher. Cinco pontos: `290,705(11)`, `251,737(11)`, '
+            '`233,713(10)`, `242,696(11)` e `209,699(12)`.',
+        ],
+        'nota': "**Abre no Céu Majestoso, antes das 2ª e 3ª Raízes (que pedem Soberano).** As coordenadas são do perfectguias, atualizado em novembro de 2026.",
+    },
+    {
+        'slug': 'viagem-ao-mundo-23',
+        'nome': 'Viagem ao Mundo · 2ª e 3ª Raiz',
+        'ceu': 'soberano',
+        'requisito': 'Nível 102+, Reborn 2 e Céu Soberano I — nas 2ª e 3ª '
+                     'Raízes de Quedanunca',
+        'resumo': 'O sistema de atividades das 2ª e 3ª Raízes de Quedanunca: '
+                  'seis tipos de desafio por raiz, cada um valendo pontos. '
+                  'Junte pontos e troque por títulos e pelas Pedra-conexão e '
+                  'Pedra-guia, que alimentam a Busca de Conexões. Tudo se faz '
+                  'uma vez por personagem.',
+        'rotulo_comecar': 'Como funciona',
+        'comecar':
+            '**Cada atividade vale pontos, e os pontos viram prêmio.** Os '
+            'desafios aparecem como símbolos no mapa e no minimapa; numa '
+            'janela no mapa das **Terras Ocidentais** você troca pontos por '
+            'títulos e pelas **Pedra-conexão** e **Pedra-guia** (usadas na '
+            '*Busca de Conexões*, a "paleta da fortuna" grátis do jogo). Cada '
+            'desafio dá para fazer **uma vez por personagem**.\n'
+            '**Dia, noite e chuva mudam o que aparece.** Nestas duas raízes o '
+            'ciclo do dia dura `8` horas, e o clima alterna ensolarado e '
+            'chuvoso a cada `2` horas (a chuva dura `5` minutos). Alguns '
+            'enigmas só de dia, outros só de noite, outros só na chuva.\n'
+            '**São seis tipos de atividade:** *Exploração* (as Chamas da Vida '
+            '— luzes azuis para cavar, em alturas variadas e muitas vezes da '
+            'cor do cenário), *Monstros* (um grupo guarda um baú; a chave cai '
+            'no chão e os monstros renascem a cada `1` minuto), *Paisagem* '
+            '(fotografar com a câmera do jogo), *Fogueira* (teleporte, recarga '
+            '`15` s, não funciona em combate), *Missões* (cadeias de NPC na '
+            'seção *Oeste*, liberadas conforme avança a anedota **Prólogo: Yin '
+            'Sem Coração**) e *Enigmas*.',
+        'rotulo_passos': 'As atividades e os enigmas',
+        'passos': [
+            '**Exploração · Chama da Vida** — ache as luzes azuis e cave.\n'
+            '**2ª Raiz:** Águas do Vazio Profundo `247,631(24)` `252,622(22)` '
+            '`257,632(21)`; Fonte da Sabedoria `247,600(27)` `240,594(33)` '
+            '`247,599(31)` `233,602(30)` `238,588(30)`; Gungnir `275,610(23)`; '
+            'Sítio Espiritual da Origem `285,580(20)`; Jardim de Flores '
+            'Sinistras `245,573(19)`; Prisão dos Deuses `213,585(26)`; '
+            'Planalto de Neve Eterna `200,607(28)` `198,631(29)` '
+            '`217,568(22)`; Palácio de Valhala `214,624(28)` `217,629(24)`; '
+            'Caminho dos Conflitos `268,641(19)`; Ermos da Peregrinação '
+            '`285,560(16)` `258,565(18)`.\n'
+            '**3ª Raiz:** Destino dos Deuses `234,545(10)` `268,541(10)` '
+            '`284,493(10)` `212,492(10)` `207,498(10)` `200,516(11)` '
+            '`213,521(10)` `228,521(17)` `228,511(10)` `240,492(13)`; Ninho do '
+            'Dragão `277,527(13)` `270,512(14)`; Império do Fogo `287,481(10)` '
+            '`280,478(12)` `257,468(11)` `290,470(10)`; Hvergelmir '
+            '`218,465(10)` `211,466(10)` `200,469(10)`; Trompa da Vitória '
+            '`253,495(12)`.',
+
+            '**Monstros** — mate o líder (ou os monstros ao redor) para a '
+            'chave cair no chão, abra o baú e use o item recebido para '
+            'contar.\n'
+            '**2ª Raiz:** Tesouro do Dragão Mutante — Ermos da Peregrinação '
+            '`266,590(12)`; Tesouro do Cipó — Planalto de Neve Eterna '
+            '`205,603(22)`; Tesouro do Gênio da Árvore — Fonte da Sabedoria '
+            '`235,609(21)`; Tesouro do Alce Unicórnio — Ermos da Peregrinação '
+            '`280,599(12)`; Tesouro Secreto do Homem Dragão — Águas do Vazio '
+            'Profundo `227,636(22)`; Tesouro Secreto do Polvo Caolho — '
+            'Planalto de Neve Eterna `219,570(20)`.\n'
+            '**3ª Raiz** (no Destino dos Deuses, salvo nota): Tesouro '
+            'Misterioso do Espírito `221,501(10)`, Dragão Verdejante Juvenil '
+            '`242,470(10)`, Dragão Venenoso Juvenil `200,534(10)`, Dragão '
+            'Gélido Juvenil `199,484(10)`, Gênio da Flor `229,481(11)`, Dança '
+            'Vazia `215,499(36)`; e a Criada da Melodia — baú em `256,502(49)`, '
+            'o monstro da chave por volta de `239,494(42)`.',
+
+            '**Paisagem** — chegue ao símbolo de revelação e fotografe com a '
+            'câmera do jogo (não é print).\n'
+            '**2ª Raiz:** Gungnir `261,613(19)`, Sítio Espiritual '
+            '`287,568(14)`, Estátua do Serpente `247,595(32)`, Águas do Vazio '
+            '`252,617(20)`, Prisão dos Deuses `222,591(22)`.\n'
+            '**3ª Raiz:** Pedras Pontiagudas `250,488(14)`, Ninho do Dragão '
+            '`278,491(10)`, Império do Fogo `273,474(11)`, Hvergelmir '
+            '`217,470(11)`, Trompa da Vitória `252,478(30)`.',
+
+            '**Fogueiras** — aceite a missão para registrar o ponto e depois '
+            'clique na chama (não precisa de pedra de teleporte; não funciona '
+            'em combate).\n'
+            '**2ª Raiz:** Águas do Vazio Profundo `248,629(22)`, Jardim de '
+            'Flores Sinistras `246,568(18)`, Planalto de Neve Eterna '
+            '`215,607(24)`, Fonte da Sabedoria `244,596(30)`, Gungnir '
+            '`270,608(13)`.\n'
+            '**3ª Raiz:** Destino dos Deuses `221,532(11)` `211,507(34)` '
+            '`230,487(42)` `279,493(26)`, Ninho do Dragão `255,515(31)`, '
+            'Trompa da Vitória `248,497(38)`.',
+
+            '**Enigma · Sábias Palavras de Mistério** *(2ª Raiz)* — leia a '
+            'narrativa e execute as **ações na ordem** em até `30` s (dica: '
+            'deixe os emotes na barra de skill antes). Cinco:\n'
+            'Caminho dos Conflitos `267,630(18)` → **Arremeter, Combater, '
+            'Discordar, Sentar**.\n'
+            'Planalto de Neve Eterna `223,620(23)` → **Refletir, Deprimido, '
+            'Tímido, Acenar**.\n'
+            'Planalto de Neve Eterna `218,577(20)` → **Provocar, Zangado, '
+            'Vitória, Dançar**.\n'
+            'Jardim de Flores Sinistras `248,571(18)` → **Esticar, Ataque 1, '
+            'Ataque 2, Ataque 3**.\n'
+            'Ermos da Peregrinação `274,575(15)` → **Rir, Zangado, Refletir, '
+            'Fraco**.',
+
+            '**Enigma · Eco Triunfante** *(2ª Raiz)* — siga o som da trompa '
+            'dentro da área marcada; em cada ponto pode ser preciso esperar '
+            '**~`10` s**. Se não conseguir cavar o "Grito de Vitória", '
+            'abandone a missão para ele reaparecer. Cinco trilhas: Planalto de '
+            'Neve Eterna `224,627(23)` → `224,623(23)` → `225,620(23)`; Águas '
+            'do Vazio Profundo `254,625(20)` → `258,624(9)` → `263,623(8)`; '
+            'Ermos da Peregrinação `277,599(12)` → `279,604(13)` → '
+            '`280,608(13)`; Prisão dos Deuses `217,597(22)` → `217,593(22)` → '
+            '`220,591(22)`; Ermos da Peregrinação `259,571(18)` → '
+            '`263,570(18)` → `265,574(18)`.',
+
+            '**Enigma · Rã Estelar** *(2ª Raiz)* — a rã se esconde se houver '
+            'alguém a menos de `20` m. Aceite o desafio, **afaste-se `20` m+** '
+            'para ela reaparecer e mate-a mantendo a distância. Classes '
+            'físicas sofrem (ela não conta em grupo e skills como a Adaga '
+            'Voadora podem errar) — stune e explode antes de o stun acabar. '
+            'Cinco: Águas do Vazio Profundo `248,639(22)`, Palácio de Valhala '
+            '`205,622(23)`, Prisão dos Deuses `205,588(22)`, Ermos da '
+            'Peregrinação `287,611(13)`, Jardim de Flores Sinistras '
+            '`245,560(19)`.',
+
+            '**Enigma · Cor de Arco-íris** *(2ª Raiz, só na chuva)* — destrua '
+            'as bolas de luz **na ordem do arco-íris**: vermelho, laranja, '
+            'amarelo, verde, azul-claro, azul-escuro, roxo (cor que não '
+            'aparecer, pule). Cinco: Águas do Vazio Profundo `247,618(20)`, '
+            'Fonte da Sabedoria `256,603(20)` `231,588(20)`, Planalto de Neve '
+            'Eterna `225,568(20)`, Ermos da Peregrinação `264,567(18)`.',
+
+            '**Enigma · Eternidade (Vigor Perpétuo)** *(2ª Raiz, só em dia '
+            'ensolarado)* — ache onde a muda vira árvore gigante: espere `15` '
+            's procurando num raio de `60` m e veja se ela cresce. Cinco '
+            '(início → destino): Águas do Vazio Profundo `232,621(22)` → '
+            '`236,615(21)` e `262,620(17)` → `266,617(16)`; Planalto de Neve '
+            'Eterna `207,607(23)` → `213,603(23)`; Ermos da Peregrinação '
+            '`288,599(10)` → `290,593(10)`; Fonte da Sabedoria `253,587(20)` → '
+            '`256,582(19)`.',
+
+            '**Enigma · Acender a Posição Estelar** *(3ª Raiz, só de noite)* — '
+            'aparece o reflexo da **Ursa Maior**; acenda as estrelas certas. '
+            'Cinco: Destino dos Deuses `278,538(22)` `265,488(12)` '
+            '`206,485(12)` `209,531(36)`, Trompa da Vitória `249,504(42)`.',
+
+            '**Enigma · Esquiva do Esquilo** *(3ª Raiz)* — são **três '
+            'esquilos** que trocam de lugar; só um guarda o tesouro. Repare no '
+            'que "estoura chi 3" no início e mate-o quando os três usarem chi '
+            '3 juntos — ou use um **dano em área** que mate os três de uma '
+            'vez. Cinco: Destino dos Deuses `288,518(10)` `217,505(10)` '
+            '`218,480(10)` `244,462(10)` `252,541(10)`.',
+
+            '**Enigma · Gênio da Garrafa** *(3ª Raiz, só de noite)* — bata na '
+            'garrafa (alcance `5` m) para marcar os gênios, mate o gênio por '
+            'perto e volte à garrafa (tempo: `10` min). Cinco garrafas no '
+            'Destino dos Deuses: `294,515(22)`, `251,528(27)`, `232,505(40)`, '
+            '`252,467(28)`, `260,483(30)`.',
+
+            '**Enigma · Abrir o Olho para o Dinheiro** *(3ª Raiz)* — os baús '
+            'de Norbet Hagrid são guardados por dragões jovens que nascem '
+            'muito rápido; mate ou afaste os dragões e bata no baú (ele só '
+            'quebra sem dragões por perto). Aceite o desafio primeiro. Cinco, '
+            'no Ninho dos Dragões: `274,511(12)`, `264,519(11)`, '
+            '`268,524(11)`, `273,521(11)`, `263,511(13)`.',
+
+            '**Enigma · Cristal de Fogo Vermelho (Chamas e Gelo)** *(3ª '
+            'Raiz)* — ache a **Flor das Chamas** (vermelha), que dá a pista da '
+            '**Flor dos Gelos** (azul). Derrube a das Chamas, pegue o '
+            '**Pistilo**, vá à de Gelo e descongele-a para o tesouro — cada '
+            'pistilo só descongela o seu par. Cinco pares (Chamas → Gelo), no '
+            'Destino dos Deuses: `240,507(12)` → `217,476(11)`, `240,487(12)` '
+            '→ `251,501(38)`, `231,489(11)` → `249,476(10)`, `224,513(10)` → '
+            '`217,505(10)`, `243,530(11)` → `255,535(11)`.',
+
+            '**Enigma · Luzes da Meia-Noite** *(3ª Raiz, só de noite)* — os '
+            'vaga-lumes formam uma imagem; faça o emote correspondente (ex.: '
+            'fingir de morto). Cinco, no Destino dos Deuses: `234,514(12)`, '
+            '`268,497(11)`, `280,485(10)`, `240,472(10)`, `225,506(11)`.',
+
+            '**Enigma · Sussurro Etéreo** *(2ª Raiz)* — várias flores '
+            'aparecem; mate só a **flor diferente** das outras. Cinco: Fonte '
+            'da Sabedoria `233,614(21)`, Jardim de Flores Sinistras '
+            '`256,583(19)` `232,577(21)`, Sítio Espiritual da Origem '
+            '`284,582(12)`, Ermos da Peregrinação `273,566(15)`.',
+        ],
+        'nota': "**Pede Céu Soberano I (a 1ª Raiz já abre no Majestoso).** As coordenadas são do perfectguias, atualizado em novembro de 2026.",
+    },
+    {
         'slug': 'primeiro-contato',
         'nome': 'Primeiro Contato',
         'ceu': 'real',

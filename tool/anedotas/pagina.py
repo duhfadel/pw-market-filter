@@ -220,10 +220,12 @@ def _seccao_do_arco(a):
     h.append(f'      <p><strong>Requisito:</strong> {_rico(req)}.</p>')
     h.append('    </div>')
     if a.get('comecar'):
-        h.append('    <h3>Como destravar</h3>')
+        h.append(f'    <h3>{_escapar(a.get("rotulo_comecar", "Como destravar"))}</h3>')
         h.append(f'    <p>{_rico(a["comecar"])}</p>')
     if a['passos']:
-        h.append('    <h3>As missões, em ordem</h3>')
+        h.append(
+            f'    <h3>{_escapar(a.get("rotulo_passos", "As missões, em ordem"))}</h3>'
+        )
         h.append('    <ol class="passos">')
         for passo in a['passos']:
             h.append(f'      <li>{_rico(passo)}</li>')

@@ -1153,6 +1153,7 @@ class _Linha extends StatelessWidget {
                   compacto: compacto,
                   comprimido: comprimido,
                   destaque: entrada == EntradaDeInstancia.chave,
+                  semBotoes: entrada == EntradaDeInstancia.chave,
                   aoMudar: (n) => aoContar(onde, entrada, n),
                   aoSomar: (d) => aoSomar(onde, entrada, d),
                 ),
@@ -1397,6 +1398,7 @@ class _Campo extends StatefulWidget {
     required this.aoSomar,
     this.comprimido = false,
     this.destaque = false,
+    this.semBotoes = false,
   });
 
   final int valor;
@@ -1408,6 +1410,11 @@ class _Campo extends StatefulWidget {
   final bool comprimido;
   final void Function(int) aoMudar;
   final void Function(int) aoSomar;
+
+  /// Sem os botões `−`/`+` — só o campo, para digitar o valor direto. É o
+  /// formato da Chave: ela acumula, então escrever o total é mais rápido que
+  /// tocar uma por uma, e tirar os botões dela ainda limpa a coluna.
+  final bool semBotoes;
 
   /// A coluna da chave. Pinta o número em dourado — é a métrica herói desta
   /// ferramenta (a que se conta, a que acaba primeiro), e sem isto era só a
@@ -1452,16 +1459,18 @@ class _CampoState extends State<_Campo> {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Passo(
-            icone: Icons.remove,
-            // Desligado no zero: ninguém tem menos que nada, e um `−` que não
-            // faz nada ensina a desconfiar dos que fazem.
-            ligado: widget.valor > 0,
-            lado: passo,
-            rotulo: 'menos um — ${widget.rotulo}',
-            aoTocar: () => widget.aoSomar(-1),
-          ),
-          SizedBox(width: vao),
+          if (!widget.semBotoes) ...[
+            _Passo(
+              icone: Icons.remove,
+              // Desligado no zero: ninguém tem menos que nada, e um `−` que
+              // não faz nada ensina a desconfiar dos que fazem.
+              ligado: widget.valor > 0,
+              lado: passo,
+              rotulo: 'menos um — ${widget.rotulo}',
+              aoTocar: () => widget.aoSomar(-1),
+            ),
+            SizedBox(width: vao),
+          ],
           Expanded(
             child: Semantics(
               label: widget.rotulo,
@@ -1496,14 +1505,16 @@ class _CampoState extends State<_Campo> {
               ),
             ),
           ),
-          SizedBox(width: vao),
-          _Passo(
-            icone: Icons.add,
-            ligado: true,
-            lado: passo,
-            rotulo: 'mais um — ${widget.rotulo}',
-            aoTocar: () => widget.aoSomar(1),
-          ),
+          if (!widget.semBotoes) ...[
+            SizedBox(width: vao),
+            _Passo(
+              icone: Icons.add,
+              ligado: true,
+              lado: passo,
+              rotulo: 'mais um — ${widget.rotulo}',
+              aoTocar: () => widget.aoSomar(1),
+            ),
+          ],
         ],
       ),
     );
@@ -1915,23 +1926,28 @@ class _CelulaEstreitaState extends State<_CelulaEstreita> {
                 ),
               ),
             ),
-            _Passo(
-              icone: Icons.remove,
-              ligado: widget.valor > 0,
-              lado: 30,
-              rotulo: 'menos um — ${widget.rotulo}',
-              aoTocar: () => widget.aoSomar(-1),
-            ),
-            const SizedBox(width: 8),
-            SizedBox(width: 54, child: _campo(tamanho: 16)),
-            const SizedBox(width: 8),
-            _Passo(
-              icone: Icons.add,
-              ligado: true,
-              lado: 30,
-              rotulo: 'mais um — ${widget.rotulo}',
-              aoTocar: () => widget.aoSomar(1),
-            ),
+            // A Chave é um campo de digitar: sem os `−`/`+`, só a caixa.
+            if (widget.entrada != EntradaDeInstancia.chave) ...[
+              _Passo(
+                icone: Icons.remove,
+                ligado: widget.valor > 0,
+                lado: 30,
+                rotulo: 'menos um — ${widget.rotulo}',
+                aoTocar: () => widget.aoSomar(-1),
+              ),
+              const SizedBox(width: 8),
+            ],
+            SizedBox(width: 64, child: _campo(tamanho: 16)),
+            if (widget.entrada != EntradaDeInstancia.chave) ...[
+              const SizedBox(width: 8),
+              _Passo(
+                icone: Icons.add,
+                ligado: true,
+                lado: 30,
+                rotulo: 'mais um — ${widget.rotulo}',
+                aoTocar: () => widget.aoSomar(1),
+              ),
+            ],
           ],
         ),
       );

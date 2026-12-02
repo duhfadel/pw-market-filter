@@ -78,17 +78,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('tocar + e − muda o número e o total', (tester) async {
-    // O pedido do dono: usar uma chave é um toque, não selecionar e reescrever.
+  testWidgets('tocar + e − numa entrada muda o número e o total', (
+    tester,
+  ) async {
+    // As entradas (Artefato/Arma/Armadura) somam com +/− — um toque é
+    // *ganhei / usei uma entrada*. A Chave não tem +/−: é campo de digitar
+    // (ver o teste a seguir), por isso aqui a soma é testada na Armadura.
     await _montar(
       tester,
       query: const {
         'g': ['A'],
-        'p': ['0~Bardo~0~0~0~5~~duhit'],
+        // índice~classe~artefato~arma~armadura~chave~data~nome
+        'p': ['0~Bardo~0~0~5~0~~duhit'],
       },
     );
 
-    // A Chave é a última coluna; o + dela é o último botão 'add' da linha.
+    // A Armadura é a última entrada com botões (a Chave já não tem), portanto
+    // o seu + é o último 'add' da linha.
     await tester.tap(find.byIcon(Icons.add).last);
     await tester.pumpAndSettle();
     expect(find.textContaining('Total · 1'), findsOneWidget);
@@ -98,6 +104,26 @@ void main() {
     await tester.tap(find.byIcon(Icons.remove).last);
     await tester.pumpAndSettle();
     expect(find.text('4'), findsWidgets, reason: '6 − 2');
+  });
+
+  testWidgets('a Chave é um campo de digitar, sem +/−', (tester) async {
+    // A nova regra: a Chave acumula, então escreve-se o total direto em vez
+    // de tocar uma por uma. O campo já aceitava escrita; o que mudou é que os
+    // `−`/`+` dela saíram.
+    await _montar(
+      tester,
+      query: const {
+        'g': ['A'],
+        'p': ['0~Bardo~0~0~0~5~~duhit'],
+      },
+    );
+
+    await tester.enterText(
+      find.bySemanticsLabel('Chave da Sorte de duhit'),
+      '42',
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('42'), findsWidgets, reason: 'escreveu direto na Chave');
   });
 
   testWidgets('tocar no cabeçalho ordena dentro do grupo e desfaz', (

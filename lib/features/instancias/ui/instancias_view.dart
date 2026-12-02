@@ -361,7 +361,7 @@ class _Explicacao extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Text(
-        'Organizador de instâncias',
+        'Organizador de personagens',
         style: Theme.of(context).textTheme.displayMedium,
       ),
       const SizedBox(height: 8),

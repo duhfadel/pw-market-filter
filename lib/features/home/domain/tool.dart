@@ -176,7 +176,7 @@ final tools = <Tool>[
     // o assunto da ferramenta em vez de um retrato qualquer.
   ),
   Tool(
-    name: 'Organizador de instâncias',
+    name: 'Organizador de personagens',
     // Diz o que se ganha, não o que a ferramenta é por dentro. Quem tem seis
     // personagens não procura "um organizador": procura saber em qual é que
     // ainda há chave.

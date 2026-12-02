@@ -19,7 +19,7 @@
 /// /filtro?...          redireciona      (links já partilhados, para sempre)
 /// /1.8.7/registros     Títulos
 /// /1.8.7/runas         Runas
-/// /instancias          Organizador de instâncias
+/// /instancias          Organizador de personagens (rota mantida)
 /// /1.8.7/guerras       Guerras Territoriais
 /// /1.2.6/guerras       Guerras Territoriais do 1.2.6
 /// /multicontas         Guia de multi contas  (canónica: serve as três)

@@ -9,10 +9,10 @@ import '../search_state.dart';
 import '../search_view_model.dart';
 import 'section_header.dart';
 
-/// O conjunto de pedras de nível nas sete peças.
+/// O conjunto de pedras de nível nas oito peças.
 ///
 /// **Um conjunto é tudo ou nada**, e a frase sob o título diz isso porque a
-/// regra não se adivinha olhando para os chips: faltar a pedra numa das sete
+/// regra não se adivinha olhando para os chips: faltar a pedra numa das oito
 /// peças tira o personagem da lista, mesmo que as outras seis estejam no
 /// nível pedido.
 ///
@@ -105,8 +105,8 @@ class _StoneSetSectionState extends State<StoneSetSection> {
         ),
         if (_aberta) ...[
           const Text(
-            'Mostra só quem tem a pedra nas sete peças — elmo, peito, perneira, '
-            'bota, luvas, colar e ornamento. Faltando uma, não aparece.',
+            'Mostra só quem tem a pedra nas oito peças — elmo, peito, perneira, '
+            'bota, luvas, capa, colar e ornamento. Faltando uma, não aparece.',
             style: TextStyle(color: PWColors.textMuted, fontSize: 12),
           ),
           const SizedBox(height: 8),

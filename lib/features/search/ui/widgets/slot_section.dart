@@ -188,3 +188,52 @@ class _ItemPicker extends StatelessWidget {
     ],
   );
 }
+
+/// O Livro divino, numa secção própria.
+///
+/// **É o mesmo mecanismo que um slot qualquer** — escolher o item do slot 11
+/// por `itemBySlot` — mas tirado de dentro de *Acessórios* e posto à vista, a
+/// pedido do dono: são 35 livros com nome (Cosmos, Três Estudiosos…) e
+/// filtra-se por *qual* se tem, não pelo nível. Ver [livroDivinoSlot].
+///
+/// **Só desenha onde há livros.** O 1.2.6 não tem livro divino nenhum,
+/// portanto o escopo do slot 11 vem vazio e a secção desaparece sozinha — a
+/// mesma rede de todas as outras.
+class LivroDivinoSection extends StatelessWidget {
+  const LivroDivinoSection({
+    required this.state,
+    required this.viewModel,
+    super.key,
+  });
+
+  final SearchReady state;
+  final SearchViewModel viewModel;
+
+  @override
+  Widget build(BuildContext context) {
+    final temLivros = state
+        .facetsFor(FacetDimension.items)
+        .itemsIn(livroDivinoSlot)
+        .isNotEmpty;
+    if (!temLivros) return const SizedBox.shrink();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 10),
+          child: SectionHeader(
+            title: 'Livro divino',
+            glyph: Icons.menu_book_outlined,
+            expanded: true,
+          ),
+        ),
+        _ItemPicker(
+          slot: livroDivinoSlot,
+          state: state,
+          viewModel: viewModel,
+        ),
+      ],
+    );
+  }
+}

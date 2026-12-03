@@ -127,14 +127,22 @@ const setStones = <SetStone>[
 /// Id da pedra para a pedra, montado uma vez.
 final stoneById = {for (final p in setStones) p.id: p};
 
-/// As cinco peças de equipamento que contam para o conjunto.
+/// As seis peças de equipamento que contam para o conjunto.
 ///
-/// **Elmo, peito, perneira, bota e luvas — e deliberadamente não a capa nem a
-/// arma**, que também aceitam estas pedras. É escolha do dono, tomada sobre a
-/// medição: com as nove peças o conjunto de Ataque +3 cai de 32 pessoas para
-/// 6, e de Defesa +3 de 16 para 5. Um filtro que devolve cinco numa grelha de
-/// 2.486 não ensina nada a quem procura.
-const equipmentSlots = {8, 2, 3, 4, 7};
+/// **Elmo, peito, perneira, bota, luvas e a capa — e deliberadamente não a
+/// arma**, que também aceita estas pedras. A capa entrou a 03/12/2026, a
+/// pedido do dono: o NocTiger passava no conjunto de Defesa +3 com a capa em
+/// pedras +2, porque a capa não era contada e as outras peças estavam todas
+/// +3 — uma peça fraca a fingir um conjunto que o jogador não tem.
+///
+/// **A primeira versão excluía a capa *e* a arma de uma vez, e a conta que a
+/// justificava era das duas juntas**: com as nove peças o Ataque +3 caía de
+/// 32 para 6 e o Defesa +3 de 16 para 5. Medido de novo a 03/12 sobre 2.486,
+/// só a capa custa pouco — Ataque +3 32→25, Defesa +3 16→14 — porque **o
+/// corte grande era a arma**, não ela. A capa usa a pedra de equipamento (a
+/// Pedra do Demônio e irmãs, `accessory: false`), confirmado nos dados: as
+/// 2.455 capas só trazem pedras dessa família. A arma fica de fora.
+const equipmentSlots = {8, 2, 3, 4, 7, 6};
 
 /// O colar e o ornamento, que levam a outra família de pedra.
 const accessorySlots = {9, 5};
@@ -161,15 +169,15 @@ String setLabel(StoneKind kind, int level) =>
 
 /// A pedra que representa o conjunto: a do equipamento.
 ///
-/// **Um conjunto pode ter duas pedras, e esta é a das cinco peças.** Ataque
-/// +3 é a Pedra do Demônio no elmo, peito, perneira, bota e luvas, e a Pedra
-/// de Yan Luo no colar e no ornamento — itens diferentes, com arte
-/// diferente. O chip mostra a primeira, que é a de cinco das sete peças.
+/// **Um conjunto pode ter duas pedras, e esta é a das seis peças.** Ataque
+/// +3 é a Pedra do Demônio no elmo, peito, perneira, bota, luvas e capa, e a
+/// Pedra de Yan Luo no colar e no ornamento — itens diferentes, com arte
+/// diferente. O chip mostra a primeira, que é a de seis das oito peças.
 ///
 /// **E nem sempre há duas.** Ataque +1 existe só no equipamento: não há
 /// pedra de acessório nesse nível. Isso não quebra o conjunto, porque o
 /// filtro é um mínimo — o colar e o ornamento entram com +2 ou +3, e o
-/// mínimo das sete continua a ser 1.
+/// mínimo das oito continua a ser 1.
 SetStone equipmentStoneOf(StoneKind kind, int level) => setStones.firstWhere(
   (p) => p.kind == kind && p.level == level && !p.accessory,
 );

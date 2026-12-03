@@ -28,7 +28,7 @@ enum FacetDimension {
   /// Os ofícios de artesanato, só no 1.2.6.
   forja,
 
-  /// O conjunto de pedras de nível nas sete peças.
+  /// O conjunto de pedras de nível nas oito peças (a capa entrou 03/12/2026).
   stoneSet,
 
   /// Quem entrou há pouco e quem baixou o preço.
@@ -277,7 +277,7 @@ class SearchQuery {
   /// O conjunto de pedras pedido, ou nulo.
   ///
   /// Um só de cada vez, e isso não é limitação: um personagem com o conjunto
-  /// de ataque **e** o de defesa teria de ter catorze pedras em sete peças, e
+  /// de ataque **e** o de defesa teria de ter dezesseis pedras em oito peças, e
   /// cada peça só tem os encaixes que tem. Oferecer o *e* seria oferecer uma
   /// pergunta cuja resposta é sempre vazia.
   final StoneSetCriterion? stoneSet;

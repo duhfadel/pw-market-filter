@@ -15,6 +15,12 @@ import 'market_index.dart';
 /// to agree.
 const weaponSlot = 10;
 
+/// O Livro divino, slot 11. Tem secção própria em vez de viver dentro de
+/// *Acessórios*: são 35 livros com nome (Cosmos, Três Estudiosos…), e o dono
+/// pediu-os à vista, não enterrados entre nove slots. Por isso saiu da lista
+/// de *Acessórios* e ganhou `LivroDivinoSection`.
+const livroDivinoSlot = 11;
+
 /// What each equipment slot is called.
 ///
 /// The site does not label them — the paper doll only carries
@@ -148,7 +154,9 @@ String slotLabel(int slot, MarketIndex index) =>
 const slotGroups = <SlotGroup>[
   SlotGroup('Arma', [10], emblem: 50194),
   SlotGroup('Set', [2, 3, 4, 7], emblem: 43661),
-  SlotGroup('Acessórios', [8, 6, 5, 9, 18, 19, 11, 16, 17], emblem: 23612),
+  // O slot 11 (Livro divino) saiu daqui para `LivroDivinoSection` — ver
+  // [livroDivinoSlot].
+  SlotGroup('Acessórios', [8, 6, 5, 9, 18, 19, 16, 17], emblem: 23612),
 ];
 
 /// [slotGroups]' own 1.2.6 counterpart — same three ideas, the ids that

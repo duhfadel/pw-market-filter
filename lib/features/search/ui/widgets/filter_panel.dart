@@ -6,14 +6,12 @@ import '../../../../market/market_index.dart';
 import '../../../../market/slot_names.dart';
 import '../../domain/index_facets.dart';
 import '../../domain/search_query.dart';
-import '../../domain/item_criterion.dart';
 import '../search_state.dart';
 import '../search_view_model.dart';
 import 'active_filter_chips.dart';
 import 'card_section.dart';
 import 'anecdote_section.dart';
 import 'counted_items_section.dart';
-import 'criterion_row.dart';
 import 'founder_section.dart';
 import 'name_field.dart';
 import 'number_field.dart';
@@ -80,6 +78,9 @@ class FilterPanel extends StatelessWidget {
           // este sítio porque é sobre as mesmas peças que os grupos à volta.
           if (i == 0) StoneSetSection(state: state, viewModel: viewModel),
         ],
+        // O Livro divino, fora de *Acessórios* e à vista — 35 livros com nome,
+        // filtra-se por qual se tem. Ver `LivroDivinoSection`.
+        LivroDivinoSection(state: state, viewModel: viewModel),
         CardSection(state: state, viewModel: viewModel),
         RuneSection(state: state, viewModel: viewModel),
         // A heading with nothing under it is the same mistake the sections
@@ -87,33 +88,20 @@ class FilterPanel extends StatelessWidget {
         // `CountedItemsSection` both draw `SizedBox.shrink()` with nothing to
         // show, but the signpost above them used to draw regardless. 1.2.6
         // has collected neither pets nor counted items yet, so `INVENTÁRIO`
-        // sat over empty space between `ACESSÓRIOS` and `AVANÇADO`.
+        // sat over empty space below the equipment groups.
         if (_hasInventario(state.index)) _grupo('Inventário'),
         PetSection(state: state, viewModel: viewModel),
         ForjaSection(state: state, viewModel: viewModel),
         CountedItemsSection(state: state, viewModel: viewModel),
-        _grupo('Avançado'),
-        const SizedBox(height: 12),
-        for (var i = 0; i < query.criteria.length; i++)
-          CriterionRow(
-            // The key is the position, so replacing a criterion in place does
-            // not carry the previous row's text-field state along with it.
-            key: ValueKey('criterion-$i'),
-            criterion: query.criteria[i],
-            facets: state.allFacets,
-            onChanged: (criterion) => viewModel.replaceCriterion(i, criterion),
-            onRemoved: () => viewModel.removeCriterion(i),
-          ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton.icon(
-            onPressed: _canAddCriterion ? _addCriterion : null,
-            icon: const Icon(Icons.add, size: 18),
-            label: const Text('adicionar critério'),
-            style: TextButton.styleFrom(foregroundColor: PWColors.accent),
-          ),
-        ),
-        // Below the advanced block, where the owner put it. It draws nothing
+        // O construtor de critérios livres (*Avançado*) saiu a pedido do dono,
+        // 03/12/2026: *muito difícil*. Com ele foi-se o filtro por refino,
+        // rank e atributo arbitrário por peça — e o bug do «defesa +3» que o
+        // apanhou um critério sem slot a casar pela arma em vez da capa. O que
+        // se filtrava por peça continua nos dropdowns de Equipamento; o que se
+        // queria do livro ganhou secção própria acima. `query.criteria` e o
+        // `matcher` ficam, para um link antigo com `c=` ainda abrir e sair
+        // pelo chip — só a porta de os criar é que fechou.
+        // Below where the advanced block was. It draws nothing
         // at all until a collection has found a founder, so on an index older
         // than 2026-10-02 this is the end of the panel exactly as it was.
         FounderSection(state: state, viewModel: viewModel),
@@ -146,15 +134,6 @@ class FilterPanel extends StatelessWidget {
       ),
     ),
   );
-
-  bool get _canAddCriterion => state.allFacets.slots.isNotEmpty;
-
-  /// A new row starts on the weapon and asks nothing else. Pre-selecting an
-  /// attribute — even the commonest one — puts a condition on screen that
-  /// nobody asked for, and the user has to work out why it is there before
-  /// they can start.
-  void _addCriterion() =>
-      viewModel.addCriterion(const ItemCriterion(slot: weaponSlot));
 
   /// The class picker, with each class's portrait beside its name. It is the
   /// first thing anybody sets, and it is what narrows every item list below —

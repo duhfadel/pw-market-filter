@@ -164,13 +164,14 @@ void main() {
     expect(com, greaterThan(0));
   });
 
-  test('as sete peças são as que o dono escolheu, e não as nove', () {
-    // A capa e a arma aceitam estas pedras e ficam de fora de propósito:
-    // medido a 04/11/2026, incluí-las levava o conjunto de Ataque +3 de 32
-    // pessoas para 6. Se alguém as acrescentar sem medir outra vez, este
-    // teste diz que foi decisão e não esquecimento.
-    expect(setSlots, {8, 2, 3, 4, 7, 9, 5});
-    expect(setSlots.contains(6), isFalse, reason: 'a capa fica de fora');
+  test('as oito peças incluem a capa e nunca a arma', () {
+    // A capa entrou a 03/12/2026, a pedido do dono: um +2 nela não pode
+    // fingir um conjunto +3. Medido de novo sobre 2.486, só a capa custa
+    // pouco (Ataque +3 32→25, Defesa +3 16→14) — o corte grande das «nove
+    // peças» era a arma, que fica de fora. Se alguém a acrescentar sem medir
+    // outra vez, este teste diz que foi decisão e não esquecimento.
+    expect(setSlots, {8, 2, 3, 4, 7, 6, 9, 5});
+    expect(setSlots.contains(6), isTrue, reason: 'a capa entrou');
     expect(setSlots.contains(10), isFalse, reason: 'a arma fica de fora');
   });
 }

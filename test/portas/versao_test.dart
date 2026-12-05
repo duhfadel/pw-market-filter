@@ -12,10 +12,12 @@ void main() {
       // lançou, entre os vizinhos em vez de pendurado no fim.
       expect(portas.map((p) => p.chave).toList(), ['pw126', 'pw144', 'pw187']);
       expect(portas.map((p) => p.nome).toList(), ['1.2.6', '1.4.4', '1.8.7']);
-      // O 1.4.4 ainda não lançou: porta sem rota, de propósito. `/1.4.4`
-      // cairia no próprio ecrã de escolha, e uma porta que abre para onde já
-      // se está é pior do que uma porta fechada.
-      expect(portas.map((p) => p.rota).toList(), ['/1.2.6', null, '/1.8.7']);
+      // O 1.4.4 abriu a 05/12/2026: ganhou rota, como as outras duas.
+      expect(portas.map((p) => p.rota).toList(), [
+        '/1.2.6',
+        '/1.4.4',
+        '/1.8.7',
+      ]);
     });
 
     test('a version with no row in versoes.json is not ready', () {
@@ -45,23 +47,38 @@ void main() {
     });
   });
 
-  test('uma coleta sozinha não abre uma porta que não tem rota', () {
+  test('a porta precisa das duas metades: coleta E rota', () {
     // **A armadilha que isto fecha é real e já mordeu no mapa de guerras**,
     // onde `tem_ficha` discordava do que a página desenhava: um território
-    // clicável abria uma ficha vazia. Aqui bastaria alguém acrescentar uma
-    // linha `pw144` ao `versoes.json` — à mão, ou um coletor novo — para a
-    // porta acender e levar a lado nenhum.
+    // clicável abria uma ficha vazia. Agora que as três versões têm rota,
+    // prova-se a regra direto no getter: uma coleta sem rota não abre.
+    final semRota = Porta(
+      chave: 'pwX',
+      nome: 'X',
+      rota: null,
+      descricao: '',
+      resumo: VersaoResumo(
+        chave: 'pwX',
+        nome: 'X',
+        personagens: 10,
+        coletadoEm: _umDia,
+      ),
+    );
+    expect(semRota.resumo, isNotNull);
+    expect(semRota.pronta, isFalse, reason: 'sem rota não abre, mesmo colhida');
+
+    // E o 1.4.4 com coleta abre, agora que tem rota.
     final comColeta = portasDe({
       'pw144': VersaoResumo(
         chave: 'pw144',
         nome: '1.4.4',
-        personagens: 10,
-        coletadoEm: DateTime.utc(2026, 10, 12),
+        personagens: 289,
+        coletadoEm: _umDia,
       ),
     });
-    final porta = comColeta.firstWhere((p) => p.chave == 'pw144');
-
-    expect(porta.resumo, isNotNull);
-    expect(porta.pronta, isFalse);
+    final pw144 = comColeta.firstWhere((p) => p.chave == 'pw144');
+    expect(pw144.pronta, isTrue);
   });
 }
+
+final _umDia = DateTime.utc(2026, 12, 5);

@@ -105,7 +105,7 @@ class CriterionRow extends StatelessWidget {
   String _slotText(int slot) {
     final index = facets.index;
     final label = slotLabel(slot, index);
-    final named = isPw126(index) ? slotNames126 : slotNames;
+    final named = isFormato126(index) ? slotNames126 : slotNames;
     if (named.containsKey(slot)) return label;
     final example = facets.exampleItemIn(slot);
     return example.isEmpty ? label : '$label · ex.: $example';

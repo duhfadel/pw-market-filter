@@ -170,14 +170,11 @@ void main() {
       // only pins the label — the exact day depends on where this suite runs.
       expect(_contendoNaPorta('pw187', 'colhido em'), findsOneWidget);
       expect(_contendoNaPorta('pw126', 'colhido em'), findsOneWidget);
-      // Uma só: o 1.4.4 não lançou e a porta dele diz isso sempre, haja
-      // coleta dos outros ou não.
-      // **O selo «em breve» saiu a 09/11/2026** junto com as cartas 2:3: na
-      // coluna, a descrição do dono já diz quando abre, portanto o selo
-      // repetia-a e gastava uma linha numa coluna feita de números. O que
-      // diz «ainda não» é o ponto vazado e o esmaecido.
+      // O 1.4.4 abriu a 05/12/2026, mas nesta `versoes.json` mockada só o
+      // 1.8.7 e o 1.2.6 foram colhidos — portanto a porta do 1.4.4 fica
+      // esmaecida na mesma, com a sua descrição em vez de números.
       expect(
-        _contendoNaPorta('pw144', 'Abre a 13 de novembro'),
+        _contendoNaPorta('pw144', 'Aberto em dezembro'),
         findsOneWidget,
       );
       expect(_textoNaPorta('pw144', '1.4.4'), findsOneWidget);

@@ -47,6 +47,15 @@ Widget _comIndicePw126(Widget child) => BlocProvider<SearchViewModel>(
   child: child,
 );
 
+/// O mesmo que [_comIndicePw126], para o índice do 1.4.4 — o mercado aberto a
+/// 05/12/2026. Lê-se com a máquina do 1.2.6 (ver `servidor.dart`), mas é um
+/// ficheiro à parte, portanto um `SearchViewModel` à parte.
+Widget _comIndicePw144(Widget child) => BlocProvider<SearchViewModel>(
+  create: (_) =>
+      getIt<SearchViewModel>(instanceName: IndexRepository.pw144)..load(),
+  child: child,
+);
+
 class PortalPWApp extends StatelessWidget {
   const PortalPWApp({super.key});
 
@@ -89,6 +98,9 @@ class PortalPWApp extends StatelessWidget {
             arriving: query,
           ),
           RotaTela(tela: Tela.filtro126, :final query) => _comIndicePw126(
+            SearchView(arriving: query),
+          ),
+          RotaTela(tela: Tela.filtro144, :final query) => _comIndicePw144(
             SearchView(arriving: query),
           ),
           RotaTela(tela: Tela.registros) => const RegistrosView(),

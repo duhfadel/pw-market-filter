@@ -41,12 +41,17 @@ class IndexRepository {
   /// The 1.2.6 marketplace.
   static const pw126 = 'pw126';
 
+  /// The 1.4.4 marketplace, aberto a 05/12/2026. Lê-se com a mesma máquina do
+  /// 1.2.6 — o mesmo `data-item` JSON, os mesmos slots 0–10.
+  static const pw144 = 'pw144';
+
   /// One file per marketplace. `pw187`'s name is pinned exactly as it always
   /// was — `market_index.json` is the file live on the site right now, and
   /// changing it would break the deploy that ships this change.
   static const _fileNames = {
     pw187: 'market_index.json',
     pw126: 'market_index_126.json',
+    pw144: 'market_index_144.json',
   };
 
   /// The file [server] reads. An unknown [server] is refused rather than

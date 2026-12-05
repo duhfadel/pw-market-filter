@@ -138,6 +138,13 @@ jobs:
             estado: tool/.collect_state_126.json
             cache: collect-state-126-
             indice: web/market_index_126.json
+          # O 1.4.4, aberto a 05/12/2026. Reusa a máquina do 1.2.6 (ver
+          # `servidor.dart`); aqui é só mais uma linha da matriz, com a sua
+          # cache e o seu índice próprios.
+          - servidor: pw144
+            estado: tool/.collect_state_144.json
+            cache: collect-state-144-
+            indice: web/market_index_144.json
 
     steps:
       - uses: actions/checkout@v4

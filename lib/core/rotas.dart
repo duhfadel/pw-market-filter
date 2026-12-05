@@ -65,6 +65,7 @@ const pw144 = '1.4.4';
 String versaoDoServidor(String server) => switch (server) {
   'pw187' => pw187,
   'pw126' => pw126,
+  'pw144' => pw144,
   _ => throw ArgumentError.value(server, 'server', 'unknown marketplace'),
 };
 
@@ -81,6 +82,11 @@ enum Tela {
   home126,
   filtro187,
   filtro126,
+
+  /// O filtro do 1.4.4. Ainda sem home própria (Cartaz/Destaques) — a porta
+  /// da raiz e o `/1.4.4` nu abrem já o filtro, que é o que o mercado novo
+  /// precisa. A home chega quando o `HomeView` deixar de ser binário.
+  filtro144,
   registros,
   runas,
 
@@ -234,15 +240,11 @@ RotaResolvida resolverRota(String? name) {
     return const RotaTela(Tela.home187);
   }
 
-  // **Temporária, e tem data para sair.** O 1.4.4 não tem mercado, não tem
-  // índice e a porta da raiz continua a não levar a lado nenhum — isto existe
-  // só para o dono ver o Cartaz daquela versão antes de ela abrir, pedido a
-  // 10/11/2026. Não se chega aqui a clicar: é preciso escrever o endereço.
-  //
-  // Desenha o Cartaz e mais nada, de propósito: uma home com os números do
-  // 1.8.7 por baixo seria o site a afirmar um mercado que não existe.
-  if (segments.first == pw144 && segments.length == 1) {
-    return const RotaTela(Tela.espreitar144);
+  // O 1.4.4 abriu a 05/12/2026. Sem home própria ainda: tanto `/1.4.4` como
+  // `/1.4.4/filtro` abrem o filtro, que é o que o mercado novo precisa. A
+  // query viaja para um link partilhado se reabrir.
+  if (segments.first == pw144) {
+    return RotaTela(Tela.filtro144, query: uri.queryParametersAll);
   }
 
   if (segments.first == pw126) {

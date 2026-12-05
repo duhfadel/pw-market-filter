@@ -128,12 +128,22 @@ const slotNames126 = <int, String>{
 /// label a visitor reads.
 bool isPw126(MarketIndex index) => index.server == IndexRepository.pw126;
 
+/// Se [index] usa o formato "simples" dos marketplaces 1.2.6 e 1.4.4 — os
+/// mesmos slots 0–10, o mesmo `data-item` JSON, sem os painéis ricos do
+/// 1.8.7. É o que decide as tabelas de slots: um número de slot quer dizer a
+/// mesma peça nos dois, e coisa diferente no 1.8.7. O 1.4.4 nasceu idêntico ao
+/// 1.2.6 na forma, medido a 05/12/2026 — por isso partilham tudo isto em vez
+/// de cada versão trazer uma cópia.
+bool isFormato126(MarketIndex index) =>
+    index.server == IndexRepository.pw126 ||
+    index.server == IndexRepository.pw144;
+
 /// What a slot is called in [index]'s own market — the two tables above,
 /// chosen by [isPw126], never mixed. A slot number means a different piece of
 /// gear depending on which game wrote it, so a label drawn without the index
 /// is a label that might be lying.
 String slotLabel(int slot, MarketIndex index) =>
-    (isPw126(index) ? slotNames126 : slotNames)[slot] ?? 'Slot $slot';
+    (isFormato126(index) ? slotNames126 : slotNames)[slot] ?? 'Slot $slot';
 
 /// How the slots are grouped on the filter panel.
 ///
@@ -176,7 +186,7 @@ const slotGroups126 = <SlotGroup>[
 /// makes — one function so a panel never has to repeat the `isPw126` check
 /// itself.
 List<SlotGroup> slotGroupsFor(MarketIndex index) =>
-    isPw126(index) ? slotGroups126 : slotGroups;
+    isFormato126(index) ? slotGroups126 : slotGroups;
 
 /// The emblem above the card filter: Kestra, the most worn S card in the
 /// market. Cards are not in `index.items`, so this id lives beside the groups
@@ -235,4 +245,4 @@ const linhasDaFita126 = <List<int>>[
 
 /// As linhas da fita para o mercado de [index].
 List<List<int>> linhasDaFitaDe(MarketIndex index) =>
-    isPw126(index) ? linhasDaFita126 : linhasDaFita;
+    isFormato126(index) ? linhasDaFita126 : linhasDaFita;

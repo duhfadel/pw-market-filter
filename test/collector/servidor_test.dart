@@ -21,12 +21,23 @@ void main() {
   test('each version writes its own index', () {
     expect(Servidor.de('pw187').arquivoDoIndice, 'web/market_index.json');
     expect(Servidor.de('pw126').arquivoDoIndice, 'web/market_index_126.json');
+    expect(Servidor.de('pw144').arquivoDoIndice, 'web/market_index_144.json');
+  });
+
+  test('o 1.4.4 reusa a máquina do 1.2.6 e o seu endereço próprio', () {
+    // Aberto a 05/12/2026. Medido: a listagem e o detalhe têm a forma do
+    // 1.2.6, e o detalhe é `/details/pw144/<id>` (o `/pw144/details/` dá 404).
+    expect(
+      Servidor.de('pw144').detalhe(338256),
+      'https://marketplace.theclassic.games/details/pw144/338256',
+    );
+    expect(Servidor.de('pw144').arquivoDoEstado, 'tool/.collect_state_144.json');
   });
 
   test('an unknown version is refused rather than guessed', () {
     // A typo must not silently collect nothing against a 404 for forty
     // minutes, which would then overwrite a good index with an empty market.
-    expect(() => Servidor.de('pw144'), throwsArgumentError);
+    expect(() => Servidor.de('pw999'), throwsArgumentError);
   });
 
   test('each version keeps its own state, or a collection would prune the '

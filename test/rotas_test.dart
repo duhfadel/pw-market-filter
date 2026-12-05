@@ -250,21 +250,18 @@ void main() {
     });
   });
 
-  test('o 1.4.4 abre uma espreitadela, e nada mais', () {
-    // **Temporária**, pedida pelo dono a 10/11/2026 para ver o Cartaz daquela
-    // versão antes de o mercado abrir. Não se chega lá a clicar — a porta da
-    // raiz continua apagada —, é preciso escrever o endereço.
-    expect((resolverRota('/$pw144') as RotaTela).tela, Tela.espreitar144);
-
-    // **E só o endereço nu.** Nada debaixo do 1.4.4 existe: um `/1.4.4/filtro`
-    // tem de cair na escolha e não inventar um mercado, que é a mesma recusa
-    // que mantém a porta sem rota.
-    for (final sob in ['filtro', 'guerras', 'registros']) {
-      expect(
-        (resolverRota('/$pw144/$sob') as RotaTela).tela,
-        Tela.escolha,
-        reason: '/1.4.4/$sob não pode existir enquanto o mercado não existir',
-      );
-    }
+  test('o 1.4.4 abriu: a nu e o /filtro abrem o filtro', () {
+    // Aberto a 05/12/2026. Sem home própria ainda — tanto `/1.4.4` como
+    // `/1.4.4/filtro` abrem o filtro, que é o que o mercado novo precisa.
+    expect((resolverRota('/$pw144') as RotaTela).tela, Tela.filtro144);
+    expect(
+      (resolverRota('/$pw144/filtro') as RotaTela).tela,
+      Tela.filtro144,
+    );
+    // A query de um link partilhado viaja para o filtro.
+    expect(
+      (resolverRota('/$pw144/filtro?c=HP~0~100') as RotaTela).query,
+      isNotEmpty,
+    );
   });
 }

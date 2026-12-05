@@ -25,8 +25,13 @@ import 'dart:io';
 import 'package:pw_market_filter/market/market_index.dart';
 
 const _classIcons = 'https://theclassic.games/assets/img/pw_roles';
-const _itemIcons =
-    'https://pwdatabase.theclassic.games/assets/img/vtheclassicpw187';
+/// A arte dos itens vive num host por versão — `vtheclassicpw187`,
+/// `vtheclassicpw144`. O pw126 sempre leu do host do pw187 (ids partilhados) e
+/// fica como está para não regredir; o pw144 tem o seu, confirmado no `src` da
+/// página (`vtheclassicpw144/5810.png`).
+String _itemIconsDe(String server) =>
+    'https://pwdatabase.theclassic.games/assets/img/'
+    '${server == 'pw144' ? 'vtheclassicpw144' : 'vtheclassicpw187'}';
 const _userAgent =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
     '(KHTML, like Gecko) Chrome/126.0 Safari/537.36';
@@ -38,6 +43,7 @@ const _pause = Duration(milliseconds: 250);
 const _indexFiles = {
   'pw187': 'web/market_index.json',
   'pw126': 'web/market_index_126.json',
+  'pw144': 'web/market_index_144.json',
 };
 
 /// Reads `--server <chave>` out of the argument list. Defaults to `pw187` so
@@ -110,7 +116,7 @@ Future<void> main(List<String> arguments) async {
       client,
       label: 'itens e cartas',
       directory: 'assets/icons/items',
-      names: {for (final id in iconIds) '$id': '$_itemIcons/$id.png'},
+      names: {for (final id in iconIds) '$id': '${_itemIconsDe(server)}/$id.png'},
     );
   } finally {
     client.close(force: true);

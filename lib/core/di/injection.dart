@@ -54,6 +54,10 @@ void configureDependencies() {
       () => IndexRepository(null, IndexRepository.pw126),
       instanceName: IndexRepository.pw126,
     )
+    ..registerLazySingleton<IndexRepository>(
+      () => IndexRepository(null, IndexRepository.pw144),
+      instanceName: IndexRepository.pw144,
+    )
     ..registerLazySingleton<VersoesRepository>(VersoesRepository.new)
     ..registerLazySingleton<VisitRepository>(VisitRepository.new)
     ..registerLazySingleton<RegistroRepository>(RegistroRepository.new)
@@ -74,6 +78,12 @@ void configureDependencies() {
         getIt<IndexRepository>(instanceName: IndexRepository.pw126),
       ),
       instanceName: IndexRepository.pw126,
+    )
+    ..registerFactory<SearchViewModel>(
+      () => SearchViewModel(
+        getIt<IndexRepository>(instanceName: IndexRepository.pw144),
+      ),
+      instanceName: IndexRepository.pw144,
     )
     // **Uma fábrica e não um singleton**, ao contrário dos repositórios: esta
     // gaveta é de quem está a ler, e um singleton manteria o plano montado

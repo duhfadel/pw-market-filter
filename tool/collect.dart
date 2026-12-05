@@ -59,7 +59,11 @@ late final Servidor _servidor;
 /// What the version-chooser door calls each version. Kept here rather than
 /// on `Servidor` because it is the one thing about a version that is purely
 /// presentation — `Servidor` is addresses and file paths, this is a label.
-const _nomesLegiveis = <String, String>{'pw187': '1.8.7', 'pw126': '1.2.6'};
+const _nomesLegiveis = <String, String>{
+  'pw187': '1.8.7',
+  'pw126': '1.2.6',
+  'pw144': '1.4.4',
+};
 const _userAgent =
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 '
     '(KHTML, like Gecko) Chrome/126.0 Safari/537.36';

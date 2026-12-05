@@ -85,28 +85,16 @@ List<Porta> portasDe(Map<String, VersaoResumo> versoes) => [
         'classes iniciais e rates baixas — o PW clássico.',
     resumo: versoes[IndexRepository.pw126],
   ),
-  // **Sem rota e sem índice: a porta existe para dizer que vem aí.** A chave
-  // não está em `IndexRepository` de propósito — aquela classe mapeia chave
-  // para ficheiro e recusa o que não conhece, portanto pô-la lá prometeria um
-  // `market_index_144.json` que não existe. No dia em que existir, a chave
-  // muda de sítio, a rota nasce, e esta porta acende sozinha.
+  // O 1.4.4 abriu a 05/12/2026: a chave passou para `IndexRepository`, a rota
+  // nasceu, e a porta acendeu sozinha — exactamente como a nota antiga previa.
   Porta(
-    chave: chavePw144,
-    nome: '1.4.4',
-    rota: null,
-    // **Esta frase tem data de validade: 13/11/2026.** A partir do dia em que
-    // o servidor abrir, *abre a 13 de novembro* deixa de ser notícia e passa a
-    // ser história — e o mesmo dia em que a rota nasce é o dia de a reescrever.
-    // Fica dito aqui porque é onde quem ligar a porta vai passar.
+    chave: IndexRepository.pw144,
+    nome: rotas.pw144,
+    rota: '/${rotas.pw144}',
     descricao:
-        'Abre a 13 de novembro de 2026. Cinco raças, dez classes, meta '
-        'nirvana e rates baixas.',
-    // Lê o resumo na mesma, e isso não é zelo inútil: a porta fica a saber o
-    // que foi colhido e recusa abrir **por falta de rota**, que é a verdade.
-    // Ignorar a linha faria `pronta` ser falsa por acidente em vez de por
-    // razão, e no dia em que o 1.4.4 lançar alguém teria de se lembrar de
-    // ligar duas coisas em vez de uma.
-    resumo: versoes[chavePw144],
+        'Aberto em dezembro de 2026. Cinco raças, dez classes, meta nirvana '
+        'e rates baixas.',
+    resumo: versoes[IndexRepository.pw144],
   ),
   Porta(
     chave: IndexRepository.pw187,
@@ -119,8 +107,3 @@ List<Porta> portasDe(Map<String, VersaoResumo> versoes) => [
   ),
 ];
 
-/// O 1.4.4, que ainda não lançou.
-///
-/// Declarada aqui e não em `IndexRepository` porque não há ficheiro nenhum
-/// para ler — ver a porta acima.
-const chavePw144 = 'pw144';

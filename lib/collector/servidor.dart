@@ -130,6 +130,24 @@ class Servidor {
       pericias: parsePericias126,
       detalhe: (roleId) => enderecoDoPersonagem('pw126', roleId),
     ),
+    // O 1.4.4, aberto a 05/12/2026. Medido sobre as páginas reais: a listagem
+    // e o detalhe têm **exactamente** a forma do 1.2.6 — o mesmo `data-item`
+    // JSON de aspas simples, os mesmos slots 0–10, o mesmo `li.classname`. Por
+    // isso reusa os parsers do 1.2.6 tal e qual; o que muda é só o ficheiro, o
+    // estado e o endereço do detalhe (`/details/pw144/<id>`).
+    'pw144': Servidor._(
+      chave: 'pw144',
+      origem: _origem,
+      arquivoDoIndice: 'web/market_index_144.json',
+      arquivoDoEstado: 'tool/.collect_state_144.json',
+      indicePublicado: 'https://portalpw.net/market_index_144.json',
+      itensEquipados: parseEquippedItems126,
+      sexo: parseSex126,
+      espacos: parseEspacos126,
+      mascotes: parseMascotes126,
+      pericias: parsePericias126,
+      detalhe: (roleId) => enderecoDoPersonagem('pw144', roleId),
+    ),
   };
 
   /// Every version this collector knows, in the order they were added.

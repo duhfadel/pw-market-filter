@@ -32,5 +32,9 @@ const _origem = 'https://marketplace.theclassic.games';
 String enderecoDoPersonagem(String server, int roleId) => switch (server) {
   'pw187' => '$_origem/pw187/details/$roleId',
   'pw126' => '$_origem/details/pw126/$roleId',
+  // Medido a 05/12/2026 com a sessão aberta: `/pw144/details/<id>` dá 404 e
+  // `/details/pw144/<id>` dá 200. É a forma do 1.2.6, não a do 1.8.7 — a
+  // linha que esta tabela pedia para a próxima versão trazer.
+  'pw144' => '$_origem/details/pw144/$roleId',
   _ => '$_origem/details/$server/$roleId',
 };

@@ -57,6 +57,12 @@ const countedItemGroups = <String, List<String>>{
     'Essência Dracônica Bruta',
     'Baú Essência Dracônica',
   ],
+  // Pedido do dono a 06/12/2026: quem tem mais runas de nível 7. Uma runa 7
+  // encaixada conta-se das runas do personagem; uma por abrir conta-se daqui.
+  // O nome e o id (54338) vêm da base de dados oficial — `Pacote de Runa
+  // Nv. 7`, com os dez níveis de 54332 a 54341. Entra por confirmar: só a
+  // próxima coleta diz se o inventário escreve o nome exactamente assim.
+  'Pacote de Runa Nv. 7': ['Pacote de Runa Nv. 7'],
 };
 
 /// Every name worth looking for on a page — the groups, flattened.
@@ -116,7 +122,7 @@ const countedItemIcons = <String, int>{'Essência Dracônica': 50264};
 // O conjunto continua aqui vazio em vez de o mecanismo ser apagado: a
 // pergunta repete-se a cada nome contado novo, e é mais barato pôr um nome
 // nesta linha do que reconstruir o selo da próxima vez.
-const countedItemsInTest = <String>{};
+const countedItemsInTest = <String>{'Pacote de Runa Nv. 7'};
 
 /// The pets worth filtering on, by **id** — the exact reverse of the rule
 /// above, and for a reason that only shows up on a real page.

@@ -836,8 +836,15 @@ const FEED_YOUTUBE = 'https://www.youtube.com/feeds/videos.xml?channel_id=';
 //
 // A lição é a de sempre aqui: a prova vem do feed, nunca do palpite. Cada
 // termo abaixo saiu de um título real.
+// **Mais dois termos a 15/12/2026, cada um de um título real que caiu como
+// falso 🗡️:** `bug` apanha o «Viva o Bug da ct» do Wicked (vídeo de bug, não
+// guerra), com `\b` à direita para não morder um «Bugado» que seja nome; e
+// `imperfect` apanha a série cinematográfica do Raylan — «IMPERFECT – Glória
+// da Manhã», «IMPERFECT – O Destruidor» —, que não é guild de nenhuma TW
+// medida. Se um dia houver uma guild Imperfect numa TW, o título dela é
+// calado e o dono manda tirar o termo.
 const NAO_E_TW =
-  /\b(mini.?tw|nw|nation war|war of the nations|guerra das na|gvg|soldo|arena|x1|evento|arte(s)? marciai|como |build|guerra celes|celes\w* war|macroplayer|pw nh|1\.8\.8)/i;
+  /\b(mini.?tw|nw|nation war|war of the nations|guerra das na|gvg|soldo|arena|x1|evento|arte(s)? marciai|como |build|bug\b|imperfect|guerra celes|celes\w* war|macroplayer|pw nh|1\.8\.8)/i;
 
 async function procurarVideosDeGuerra(env) {
   const canais = await lerCanaisDoYoutube(env);
@@ -1057,37 +1064,41 @@ async function marcarCanalVisto(env, canal) {
 // O aviso dos vídeos novos (e dos canais sem resposta), enviado ANTES da
 // varredura de mortos para não depender do seu custo de subrequisições.
 // Silencioso quando não há nada a dizer.
+//
+// **Só avisa o que parece TW, a pedido do dono a 15/12/2026.** Antes listava
+// tudo com a marca 🗡️/➖ e deixava o dono decidir; medido contra um dia real,
+// oito vídeos novos deram um TW e sete de ruído — NW, Soldo, Arena, Mini TW e
+// vídeos de série/bug. Os ➖ já eram prova de não ser TW, portanto suprimi-los
+// não perde nada que a regra não tivesse já descartado. O custo é o de sempre
+// da marca negativa: um TW com uma palavra proibida no título (uma guild
+// chamada «Soldo», digamos) é calado — por isso cada termo de [NAO_E_TW] é
+// medido contra um título real e nunca um palpite.
 async function avisarNovos(env, novos, mudos) {
-  if (novos.length === 0 && mudos.length === 0) return;
+  const tw = novos.filter((v) => ehTW(v.titulo));
+  if (tw.length === 0 && mudos.length === 0) return;
 
   const linhas = [];
 
-  if (novos.length > 0) {
-    // Os que parecem TW primeiro, porque são os que pedem acção.
-    const ordenados = [...novos].sort(
-      (a, b) => Number(ehTW(b.titulo)) - Number(ehTW(a.titulo)),
-    );
-    linhas.push(`🎥 **${novos.length} vídeo(s) novo(s)**`);
-    for (const v of ordenados.slice(0, 12)) {
+  if (tw.length > 0) {
+    linhas.push(`🎥 **${tw.length} vídeo(s) novo(s) de guerra**`);
+    for (const v of tw.slice(0, 12)) {
       const data = dataNoTitulo(v.titulo, v.publicado);
-      const marca = ehTW(v.titulo) ? '🗡️' : '➖';
       linhas.push(
-        `${marca} **${v.canal.personagem}** (${v.canal.classe}) · ` +
+        `🗡️ **${v.canal.personagem}** (${v.canal.classe}) · ` +
           `${data ?? '`data?`'} · <https://youtu.be/${v.id}>\n` +
           `    ${v.titulo.slice(0, 90)}`,
       );
     }
-    if (ordenados.length > 12) {
+    if (tw.length > 12) {
       // Nunca cortar em silêncio: um aviso que esconde metade ensina a
       // confiar no número errado.
-      linhas.push(`… e mais ${ordenados.length - 12} não listados.`);
+      linhas.push(`… e mais ${tw.length - 12} não listados.`);
     }
-    linhas.push('🗡️ parece TW · ➖ parece NW, GVG, Soldo ou outra coisa');
   }
 
   if (mudos.length > 0) {
     linhas.push(
-      `${novos.length > 0 ? '\n' : ''}🔇 Sem resposta: ${mudos.join(', ')}`,
+      `${tw.length > 0 ? '\n' : ''}🔇 Sem resposta: ${mudos.join(', ')}`,
     );
   }
 

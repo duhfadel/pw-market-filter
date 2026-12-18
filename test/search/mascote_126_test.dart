@@ -82,4 +82,18 @@ void main() {
     // E a do 1.8.7 continua a ser por id, porque ali o nome é do dono.
     expect(countedItemIds['Hércules'], 37905);
   });
+
+  test('a Fênix do 1.4.4 passa pelo nome da espécie', () {
+    // Pedido do dono a 18/12/2026: um mascote que só a Feiticeira tem. O nome
+    // `Ovo de Fênix` foi lido do índice do 1.4.4, não inventado.
+    expect(mascotes126['Fênix'], 'Ovo de Fênix');
+
+    final tem = personagem(1, mascotes: const ['Ovo de Fênix']);
+    final naoTem = personagem(2, mascotes: const ['Ovo de Hércules']);
+    final idx = indice([tem, naoTem]);
+    const busca = SearchQuery(pets: {'Fênix'});
+
+    expect(matchesQuery(idx, tem, busca), isTrue);
+    expect(matchesQuery(idx, naoTem, busca), isFalse);
+  });
 }

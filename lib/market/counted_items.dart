@@ -154,11 +154,20 @@ const countedItemIds = <String, int>{'Hércules': 37905, 'Harpia': 38587};
 /// guarda. Copiar uma regra para a outra versão perde o mascote em silêncio
 /// nas duas direções.
 ///
-/// Um só por agora, a pedido do dono em 04/10/2026 — *"por hora só o
-/// hercules, mas mapeia todos caso a gente use no futuro"*. A coleta guarda
-/// todos os mascotes e montarias de cada personagem; esta tabela é só quem
-/// ganha um controlo na tela, e acrescentar outro é uma linha.
-const mascotes126 = <String, String>{'Hércules': 'Ovo de Hércules'};
+/// A coleta guarda todos os mascotes e montarias de cada personagem; esta
+/// tabela é só quem ganha um controlo na tela, e acrescentar outro é uma
+/// linha — foi a promessa feita a 04/10/2026, *"mapeia todos caso a gente use
+/// no futuro"*.
+///
+/// A **Fênix** entrou a 18/12/2026, a pedido do dono: um mascote que só a
+/// Feiticeira tem, portanto pedi-lo estreita a classe sozinho. O nome da
+/// espécie, `Ovo de Fênix`, foi lido do índice do 1.4.4 — onze personagens já
+/// o carregam — e não inventado, a mesma regra do `Ovo de Hércules`: a jaula
+/// escreve a espécie, e é por ela que o 126/144 filtra.
+const mascotes126 = <String, String>{
+  'Hércules': 'Ovo de Hércules',
+  'Fênix': 'Ovo de Fênix',
+};
 
 /// The three that add up to one number. The `Chave da Sorte` is deliberately
 /// not among them.

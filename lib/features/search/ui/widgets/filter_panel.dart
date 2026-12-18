@@ -48,9 +48,39 @@ class FilterPanel extends StatelessWidget {
           query.characterClass,
         ),
         const SizedBox(height: 10),
+        // **Cultivo e Nível só no 1.2.6 e no 1.4.4, por decisão do dono a
+        // 18/12/2026.** O painel é o mesmo nas três versões, portanto o que
+        // os separa é `isFormato126` — que é exactamente *1.2.6 ou 1.4.4*. O
+        // *backend* (query, matcher, facetas, URL, chips) já servia as três;
+        // só faltava a porta, e ela abre nestas duas. Cada um ainda se esconde
+        // por falta de dado, como o Caminho: um cultivo só, ou um nível sem
+        // faixa, não desenham controlo nenhum.
+        if (isFormato126(state.index)) ...[
+          if (state.facetsFor(FacetDimension.cultivation).cultivations.length >
+              1) ...[
+            _cultivationDropdown(
+              state.facetsFor(FacetDimension.cultivation),
+              query.cultivation,
+            ),
+            const SizedBox(height: 10),
+          ],
+        ],
         if (_hasPath(state.index)) ...[
           _pathDropdown(query.path),
           const SizedBox(height: 10),
+        ],
+        if (isFormato126(state.index) &&
+            state.facetsFor(FacetDimension.level).highestLevel >
+                state.facetsFor(FacetDimension.level).lowestLevel) ...[
+          _range(
+            label: 'Nível',
+            min: query.minLevel,
+            max: query.maxLevel,
+            hintMin: state.facetsFor(FacetDimension.level).lowestLevel,
+            hintMax: state.facetsFor(FacetDimension.level).highestLevel,
+            onChanged: viewModel.setLevelRange,
+          ),
+          const SizedBox(height: 12),
         ],
         _range(
           label: 'Preço (TCC)',
@@ -165,6 +195,30 @@ class FilterPanel extends StatelessWidget {
           ),
       ],
       onChanged: viewModel.setClass,
+    );
+  }
+
+  /// The cultivation picker, offered only on 1.2.6/1.4.4. A plain dropdown —
+  /// no portrait, because a cultivation has no art — mirroring the class one:
+  /// whatever is chosen stays on the list even when the scope that feeds it is
+  /// empty, or a `DropdownButton` asserts on a value absent from its own items.
+  Widget _cultivationDropdown(IndexFacets facets, String? value) {
+    final cultivos = {...facets.cultivations, ?value}.toList()..sort();
+
+    return DropdownButtonFormField<String?>(
+      initialValue: value,
+      isExpanded: true,
+      decoration: const InputDecoration(labelText: 'Cultivo'),
+      dropdownColor: PWColors.surfaceRaised,
+      items: [
+        const DropdownMenuItem(value: null, child: Text('Todos os cultivos')),
+        for (final nome in cultivos)
+          DropdownMenuItem(
+            value: nome,
+            child: Text(nome, overflow: TextOverflow.ellipsis),
+          ),
+      ],
+      onChanged: viewModel.setCultivation,
     );
   }
 

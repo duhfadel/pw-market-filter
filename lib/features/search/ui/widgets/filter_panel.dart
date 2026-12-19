@@ -48,30 +48,18 @@ class FilterPanel extends StatelessWidget {
           query.characterClass,
         ),
         const SizedBox(height: 10),
-        // **Cultivo e Nível só no 1.2.6 e no 1.4.4, por decisão do dono a
-        // 18/12/2026.** O painel é o mesmo nas três versões, portanto o que
-        // os separa é `isFormato126` — que é exactamente *1.2.6 ou 1.4.4*. O
-        // *backend* (query, matcher, facetas, URL, chips) já servia as três;
-        // só faltava a porta, e ela abre nestas duas. Cada um ainda se esconde
-        // por falta de dado, como o Caminho: um cultivo só, ou um nível sem
-        // faixa, não desenham controlo nenhum.
-        if (isFormato126(state.index)) ...[
-          if (state.facetsFor(FacetDimension.cultivation).cultivations.length >
-              1) ...[
-            _cultivationDropdown(
-              state.facetsFor(FacetDimension.cultivation),
-              query.cultivation,
-            ),
-            const SizedBox(height: 10),
-          ],
+        if (_mostraCultivo(state)) ...[
+          _cultivationDropdown(
+            state.facetsFor(FacetDimension.cultivation),
+            query.cultivation,
+          ),
+          const SizedBox(height: 10),
         ],
         if (_hasPath(state.index)) ...[
           _pathDropdown(query.path),
           const SizedBox(height: 10),
         ],
-        if (isFormato126(state.index) &&
-            state.facetsFor(FacetDimension.level).highestLevel >
-                state.facetsFor(FacetDimension.level).lowestLevel) ...[
+        if (_mostraNivel(state)) ...[
           _range(
             label: 'Nível',
             min: query.minLevel,
@@ -197,6 +185,23 @@ class FilterPanel extends StatelessWidget {
       onChanged: viewModel.setClass,
     );
   }
+
+  /// Cultivo e Nível só no 1.2.6 e no 1.4.4, por decisão do dono a
+  /// 18/12/2026. O painel é o mesmo nas três versões, portanto o que os separa
+  /// é `isFormato126` — que é exactamente *1.2.6 ou 1.4.4*. O *backend* (query,
+  /// matcher, facetas, URL, chips) já servia as três; só faltava a porta, e ela
+  /// abre nestas duas.
+  ///
+  /// Cada um esconde-se também por falta de dado, como o `_hasPath`: um cultivo
+  /// só não é escolha nenhuma, e um nível sem faixa não tem o que filtrar.
+  bool _mostraCultivo(SearchReady state) =>
+      isFormato126(state.index) &&
+      state.facetsFor(FacetDimension.cultivation).cultivations.length > 1;
+
+  bool _mostraNivel(SearchReady state) =>
+      isFormato126(state.index) &&
+      state.facetsFor(FacetDimension.level).highestLevel >
+          state.facetsFor(FacetDimension.level).lowestLevel;
 
   /// The cultivation picker, offered only on 1.2.6/1.4.4. A plain dropdown —
   /// no portrait, because a cultivation has no art — mirroring the class one:

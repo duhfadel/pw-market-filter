@@ -58,14 +58,39 @@
     .por-confirmar { margin: 6px 0 4px; padding-left: 22px; }
     .por-confirmar li { margin: 6px 0; }
 
-    /* As oito diárias, uma a uma. Cada bloco: o nome, o que fazer, e uma linha
-       discreta com onde e a recompensa. */
-    .diarias { margin: 14px 0 8px; }
-    .diaria { padding: 13px 0; border-bottom: 1px solid var(--border); }
-    .diaria:last-child { border-bottom: 0; }
-    .diaria .nome { font-weight: 700; font-size: 1.02rem; }
-    .diaria p { margin: 5px 0 6px; }
-    .diaria .meta { color: var(--text-muted); font-size: 0.85rem; }
+    /* As oito diárias como pílulas, o mesmo mecanismo do guia do Mausoléu:
+       uma fila de botões e um painel que troca de conteúdo ao toque. */
+    :root { --muted: var(--text-muted); }
+    .dica-pill { color: var(--muted); font-size: 0.88rem; margin: 0 0 14px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .pill {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 22px; padding: 7px 14px; font-size: 0.9rem;
+      color: var(--text); cursor: pointer; font-family: inherit;
+      transition: all 0.14s; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .pill:hover { border-color: var(--accent); color: #fff; }
+    .pill .num { color: var(--muted); font-size: 0.78rem; font-weight: 700; }
+    .pill.on {
+      background: var(--accent); border-color: var(--accent);
+      color: #1a1206; font-weight: 600;
+    }
+    .pill.on .num { color: #5a3f10; }
+    .painel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px; min-height: 120px;
+      margin-bottom: 10px;
+    }
+    .painel .cab { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    .painel .cab h3 {
+      font-family: Georgia, serif; font-weight: 400; font-size: 1.3rem;
+      color: var(--accent); margin: 0;
+    }
+    .painel .conteudo p { margin: 0 0 9px; }
+    .painel .conteudo p:last-child { margin-bottom: 0; }
+    .painel .conteudo b { color: #fff; }
+    .painel .onde { color: var(--muted); font-size: 0.85rem; }
+    .hidden { display: none; }
   </style>
   <!-- AdSense. O número de editor é público por desenho — vai no bundle de
        toda a gente e no `ads.txt` na raiz. Só onde há conteúdo do editor:
@@ -124,66 +149,94 @@
   <p>
     O coração da subida são as <strong>missões diárias do evento</strong> —
     oito minigames, quase todos pegos com a <strong>Flor da Lua</strong> no sul
-    da Cidade do Dragão. Uma a uma:
+    da Cidade do Dragão.
   </p>
 
-  <div class="diarias">
-    <div class="diaria">
-      <span class="nome">Combinação</span>
-      <p>Um jogo da memória com o <strong>Gerente de Combinações</strong> (ao
-      lado da Flor da Lua): vire as cartas e feche o conjunto de características
-      de cultivo.</p>
-      <span class="meta">Cidade do Dragão, 550,626(22)</span>
+  <p class="dica-pill">Toque numa pílula para ver a missão.</p>
+
+  <div class="pills" data-grupo="diaria">
+    <button class="pill on" data-alvo="d0"><span class="num">1</span>Combinação</button>
+    <button class="pill" data-alvo="d1"><span class="num">2</span>Procure e Responda</button>
+    <button class="pill" data-alvo="d2"><span class="num">3</span>Música</button>
+    <button class="pill" data-alvo="d3"><span class="num">4</span>Encontre Tigres</button>
+    <button class="pill" data-alvo="d4"><span class="num">5</span>Esconde-Esconde</button>
+    <button class="pill" data-alvo="d5"><span class="num">6</span>Pescaria</button>
+    <button class="pill" data-alvo="d6"><span class="num">7</span>Adivinhação</button>
+    <button class="pill" data-alvo="d7"><span class="num">8</span>Evoluindo Coisas</button>
+  </div>
+
+  <div class="painel" data-painel="diaria">
+    <div id="d0">
+      <div class="cab"><h3>Combinação</h3></div>
+      <div class="conteudo">
+        <p>Um jogo da memória com o <b>Gerente de Combinações</b> (ao lado da
+        Flor da Lua): vire as cartas e feche o conjunto de características de
+        cultivo.</p>
+        <p class="onde">Cidade do Dragão, 550,626(22).</p>
+      </div>
     </div>
-    <div class="diaria">
-      <span class="nome">Procure e Responda</span>
-      <p>A Flor da Lua mostra uma imagem e pergunta de onde ela é (ou o que
-      aparece nela); responda certo. Dica: deixe a imagem aberta ao lado antes
-      de escolher.</p>
-      <span class="meta">Flor da Lua, 550,626(22)</span>
+    <div id="d1" class="hidden">
+      <div class="cab"><h3>Procure e Responda</h3></div>
+      <div class="conteudo">
+        <p>A Flor da Lua mostra uma imagem e pergunta de onde ela é (ou o que
+        aparece nela); responda certo. Dica: deixe a imagem aberta ao lado
+        antes de escolher.</p>
+        <p class="onde">Flor da Lua, 550,626(22).</p>
+      </div>
     </div>
-    <div class="diaria">
-      <span class="nome">Música</span>
-      <p>A Flor da Lua toca a trilha de um mapa e você adivinha de que lugar
-      ela é. <strong>Precisa estar com a música do jogo ligada</strong>, senão
-      não dá para ouvir as opções.</p>
-      <span class="meta">Flor da Lua, 550,626(22) · entre as recompensas sai
-      Pacote de War Avatar S</span>
+    <div id="d2" class="hidden">
+      <div class="cab"><h3>Música</h3></div>
+      <div class="conteudo">
+        <p>A Flor da Lua toca a trilha de um mapa e você adivinha de que lugar
+        ela é. <b>Precisa estar com a música do jogo ligada</b>, senão não dá
+        para ouvir as opções.</p>
+        <p class="onde">Flor da Lua, 550,626(22) · entre as recompensas sai
+        Pacote de War Avatar S.</p>
+      </div>
     </div>
-    <div class="diaria">
-      <span class="nome">Encontre Tigres</span>
-      <p>Procure os <strong>Tigre Bonzinho</strong> espalhados pela Cidade do
-      Dragão, ache <strong>5</strong>, colete em cada um e entregue à Flor da
-      Lua.</p>
-      <span class="meta">Cidade do Dragão · prazo: até a meia-noite seguinte</span>
+    <div id="d3" class="hidden">
+      <div class="cab"><h3>Encontre Tigres</h3></div>
+      <div class="conteudo">
+        <p>Procure os <b>Tigre Bonzinho</b> espalhados pela Cidade do Dragão,
+        ache <b>5</b>, colete em cada um e entregue à Flor da Lua.</p>
+        <p class="onde">Cidade do Dragão · prazo: até a meia-noite seguinte.</p>
+      </div>
     </div>
-    <div class="diaria">
-      <span class="nome">Esconde-Esconde</span>
-      <p>Você ganha uma <strong>Régua Arcana</strong>; ache os Bebês Celestiais
-      transformados que estão escondidos e bata neles com a régua.</p>
-      <span class="meta">Em Quedanunca, 518,721</span>
+    <div id="d4" class="hidden">
+      <div class="cab"><h3>Esconde-Esconde</h3></div>
+      <div class="conteudo">
+        <p>Você ganha uma <b>Régua Arcana</b>; ache os Bebês Celestiais
+        transformados que estão escondidos e bata neles com a régua.</p>
+        <p class="onde">Em Quedanunca, 518,721.</p>
+      </div>
     </div>
-    <div class="diaria">
-      <span class="nome">Pescaria</span>
-      <p>Em cima do barco, use a <strong>Isca de Pesca Ótima</strong> e aperte
-      <strong>Espaço 5×</strong> mirando o cursor deslizante — peixe melhor dá
-      mais satisfação. Depois entregue ao <strong>Bolinha de Gato</strong>.</p>
-      <span class="meta">Isca em 581,658(21) · entrega em 550,625(22) · Pacote
-      de Avatar, rank conforme a satisfação total</span>
+    <div id="d5" class="hidden">
+      <div class="cab"><h3>Pescaria</h3></div>
+      <div class="conteudo">
+        <p>Em cima do barco, use a <b>Isca de Pesca Ótima</b> e aperte
+        <b>Espaço 5×</b> mirando o cursor deslizante — peixe melhor dá mais
+        satisfação. Depois entregue ao <b>Bolinha de Gato</b>.</p>
+        <p class="onde">Isca em 581,658(21) · entrega em 550,625(22) · Pacote de
+        Avatar, rank conforme a satisfação total.</p>
+      </div>
     </div>
-    <div class="diaria">
-      <span class="nome">Adivinhação</span>
-      <p>Com o <strong>NPC Estudante</strong> aceite a <strong>Rolagem de
-      Destino</strong> e espere <strong>5 minutos</strong>; conforme a sorte sai
-      de 1 a 5 Esferas Nebulosas. Não gostou? Dá para reiniciar a rolagem.</p>
-      <span class="meta">Estudante, 547,625(21) · entregue antes das 23:59</span>
+    <div id="d6" class="hidden">
+      <div class="cab"><h3>Adivinhação</h3></div>
+      <div class="conteudo">
+        <p>Com o <b>NPC Estudante</b> aceite a <b>Rolagem de Destino</b> e
+        espere <b>5 minutos</b>; conforme a sorte sai de 1 a 5 Esferas
+        Nebulosas. Não gostou? Dá para reiniciar a rolagem.</p>
+        <p class="onde">Estudante, 547,625(21) · entregue antes das 23:59.</p>
+      </div>
     </div>
-    <div class="diaria">
-      <span class="nome">Evoluindo Coisas</span>
-      <p>Responda <strong>2 perguntas</strong>. Há duas versões idênticas da
-      missão, então é 50/50 — a manha: se a 1ª resposta certa for a 1ª opção, a
-      2ª é a 2ª opção; e ao contrário também.</p>
-      <span class="meta">Resposta cruzada entre as duas perguntas</span>
+    <div id="d7" class="hidden">
+      <div class="cab"><h3>Evoluindo Coisas</h3></div>
+      <div class="conteudo">
+        <p>Responda <b>2 perguntas</b>. Há duas versões idênticas da missão,
+        então é 50/50 — a manha: se a 1ª resposta certa for a 1ª opção, a 2ª é a
+        2ª opção; e ao contrário também.</p>
+        <p class="onde">Resposta cruzada entre as duas perguntas.</p>
+      </div>
     </div>
   </div>
 
@@ -349,6 +402,28 @@
     <a href="/privacidade/">Privacidade</a> &middot; <a href="/">Voltar ao Portal</a>
   </p>
 </footer>
+
+<script>
+  // O mesmo mecanismo do guia do Mausoléu: cada pílula mostra o seu painel.
+  document.querySelectorAll('.pills').forEach(function (grupo) {
+    var painel = document.querySelector(
+      '.painel[data-painel="' + grupo.dataset.grupo + '"]'
+    );
+    grupo.addEventListener('click', function (e) {
+      var pill = e.target.closest('.pill');
+      if (!pill) return;
+      grupo.querySelectorAll('.pill').forEach(function (p) {
+        p.classList.remove('on');
+      });
+      pill.classList.add('on');
+      painel.querySelectorAll(':scope > div').forEach(function (d) {
+        d.classList.add('hidden');
+      });
+      var alvo = document.getElementById(pill.dataset.alvo);
+      if (alvo) alvo.classList.remove('hidden');
+    });
+  });
+</script>
 
 </body>
 </html>

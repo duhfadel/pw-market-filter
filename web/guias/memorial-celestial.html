@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Memorial Celestial: o passe de temporada — Portal PW</title>
+  <meta name="description"
+        content="Como funciona o Memorial Celestial no The Classic 1.8.7: o passe de temporada, como subir de nível com as missões diárias, as duas trilhas, a Pílula da Reminiscência e as recompensas.">
+
+  <link rel="canonical" href="https://portalpw.net/guias/memorial-celestial">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Portal PW">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Memorial Celestial: o passe de temporada">
+  <meta property="og:description" content="Como funciona o Memorial Celestial no The Classic 1.8.7: como subir o passe com as missões diárias, as duas trilhas, a Pílula da Reminiscência e as recompensas.">
+  <meta property="og:url" content="https://portalpw.net/guias/memorial-celestial">
+  <meta property="og:image" content="https://portalpw.net/og-v2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=2">
+  <link rel="stylesheet" href="estilo.css">
+
+  <style>
+    .tabela-caixa { overflow-x: auto; margin: 24px 0 8px; }
+    table.dados {
+      border-collapse: collapse;
+      width: 100%;
+      min-width: 440px;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.dados th {
+      text-align: left;
+      font-size: 0.72rem;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding: 0 14px 8px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    table.dados td {
+      padding: 9px 14px 9px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    table.dados td.n { text-align: right; }
+    table.dados tr.destaque td { color: var(--accent); font-weight: 700; }
+    .nota-da-tabela { color: var(--text-muted); font-size: 0.85rem; margin: 0 0 32px; }
+
+    /* O bloco das lacunas: o que ainda falta ler no jogo. É amarelo-acento
+       como os avisos, mas listado item a item, para o dono saber exatamente o
+       que preencher antes de tirar a etiqueta de obra. */
+    .por-confirmar { margin: 6px 0 4px; padding-left: 22px; }
+    .por-confirmar li { margin: 6px 0; }
+
+    /* As oito diárias, uma a uma. Cada bloco: o nome, o que fazer, e uma linha
+       discreta com onde e a recompensa. */
+    .diarias { margin: 14px 0 8px; }
+    .diaria { padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .diaria:last-child { border-bottom: 0; }
+    .diaria .nome { font-weight: 700; font-size: 1.02rem; }
+    .diaria p { margin: 5px 0 6px; }
+    .diaria .meta { color: var(--text-muted); font-size: 0.85rem; }
+  </style>
+  <!-- AdSense. O número de editor é público por desenho — vai no bundle de
+       toda a gente e no `ads.txt` na raiz. Só onde há conteúdo do editor:
+       ver a nota longa em conduite.html sobre a recusa de 31/10/2026. -->
+  <script async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7064703455080324"
+          crossorigin="anonymous"></script>
+</head>
+<body>
+
+<header class="topo">
+  <div class="topo-interno">
+    <a href="/" title="Portal PW">
+      <img class="marca-larga" src="/assets/assets/images/portal-pw-logo-v2.webp" alt="Portal PW">
+      <img class="marca-curta" src="/assets/assets/images/pw-mark.webp" alt="Portal PW">
+    </a>
+    <span class="secao">Memorial Celestial</span>
+  </div>
+</header>
+
+<main>
+
+  <h1>Memorial Celestial: o passe de temporada <span class="obra">🚧 em construção</span></h1>
+
+  <p class="resumo">
+    O <strong>Memorial Celestial</strong> — o «passe de Natal» — é um
+    <strong>passe de temporada</strong> por tempo limitado: você faz missões,
+    sobe níveis no passe e vai destravando recompensas. Aqui está como ele
+    funciona, como subir de nível, e o que dá para ganhar. O passo a passo das
+    diárias vem dos guias da comunidade (Trivia PW); alguns números exatos
+    deste servidor ainda estão sendo medidos no jogo e estão marcados como
+    tal.
+  </p>
+
+  <h2>Como se sobe de nível</h2>
+
+  <p>
+    O passe tem uma barra de experiência própria — a <strong>EXP do
+    Memorial</strong>, que não é a mesma coisa que o nível do seu personagem.
+    Cada nível do passe precisa de uma quantidade fixa de EXP, e essa EXP vem
+    de duas fontes: <strong>fazer as missões do evento</strong> todos os dias,
+    e a <strong>Pílula da Reminiscência</strong>, que dá EXP direto.
+  </p>
+
+  <div class="aviso">
+    <p>
+      <strong>Quanto de EXP cada nível pede, e quanto cada missão dá, é o que
+      está sendo confirmado no jogo</strong> — ver a lista no fim desta página.
+      A regra que já vale: a subida é diária, então o passe recompensa quem
+      aparece todo dia mais do que quem joga muitas horas de uma vez.
+    </p>
+  </div>
+
+  <h2>As missões diárias</h2>
+
+  <p>
+    O coração da subida são as <strong>missões diárias do evento</strong> —
+    oito minigames, quase todos pegos com a <strong>Flor da Lua</strong> no sul
+    da Cidade do Dragão. Uma a uma:
+  </p>
+
+  <div class="diarias">
+    <div class="diaria">
+      <span class="nome">Combinação</span>
+      <p>Um jogo da memória com o <strong>Gerente de Combinações</strong> (ao
+      lado da Flor da Lua): vire as cartas e feche o conjunto de características
+      de cultivo.</p>
+      <span class="meta">Cidade do Dragão, 550,626(22)</span>
+    </div>
+    <div class="diaria">
+      <span class="nome">Procure e Responda</span>
+      <p>A Flor da Lua mostra uma imagem e pergunta de onde ela é (ou o que
+      aparece nela); responda certo. Dica: deixe a imagem aberta ao lado antes
+      de escolher.</p>
+      <span class="meta">Flor da Lua, 550,626(22)</span>
+    </div>
+    <div class="diaria">
+      <span class="nome">Música</span>
+      <p>A Flor da Lua toca a trilha de um mapa e você adivinha de que lugar
+      ela é. <strong>Precisa estar com a música do jogo ligada</strong>, senão
+      não dá para ouvir as opções.</p>
+      <span class="meta">Flor da Lua, 550,626(22) · entre as recompensas sai
+      Pacote de War Avatar S</span>
+    </div>
+    <div class="diaria">
+      <span class="nome">Encontre Tigres</span>
+      <p>Procure os <strong>Tigre Bonzinho</strong> espalhados pela Cidade do
+      Dragão, ache <strong>5</strong>, colete em cada um e entregue à Flor da
+      Lua.</p>
+      <span class="meta">Cidade do Dragão · prazo: até a meia-noite seguinte</span>
+    </div>
+    <div class="diaria">
+      <span class="nome">Esconde-Esconde</span>
+      <p>Você ganha uma <strong>Régua Arcana</strong>; ache os Bebês Celestiais
+      transformados que estão escondidos e bata neles com a régua.</p>
+      <span class="meta">Em Quedanunca, 518,721</span>
+    </div>
+    <div class="diaria">
+      <span class="nome">Pescaria</span>
+      <p>Em cima do barco, use a <strong>Isca de Pesca Ótima</strong> e aperte
+      <strong>Espaço 5×</strong> mirando o cursor deslizante — peixe melhor dá
+      mais satisfação. Depois entregue ao <strong>Bolinha de Gato</strong>.</p>
+      <span class="meta">Isca em 581,658(21) · entrega em 550,625(22) · Pacote
+      de Avatar, rank conforme a satisfação total</span>
+    </div>
+    <div class="diaria">
+      <span class="nome">Adivinhação</span>
+      <p>Com o <strong>NPC Estudante</strong> aceite a <strong>Rolagem de
+      Destino</strong> e espere <strong>5 minutos</strong>; conforme a sorte sai
+      de 1 a 5 Esferas Nebulosas. Não gostou? Dá para reiniciar a rolagem.</p>
+      <span class="meta">Estudante, 547,625(21) · entregue antes das 23:59</span>
+    </div>
+    <div class="diaria">
+      <span class="nome">Evoluindo Coisas</span>
+      <p>Responda <strong>2 perguntas</strong>. Há duas versões idênticas da
+      missão, então é 50/50 — a manha: se a 1ª resposta certa for a 1ª opção, a
+      2ª é a 2ª opção; e ao contrário também.</p>
+      <span class="meta">Resposta cruzada entre as duas perguntas</span>
+    </div>
+  </div>
+
+  <p>
+    Fazer as que der a cada dia é o que mantém o passe subindo no ritmo da
+    temporada. A <strong>Caçada de Recompensas</strong> (a caçada diária de
+    sempre) também conta para o passe, então ela entra na conta do dia junto
+    com os minigames.
+  </p>
+
+  <h2>A corrida e a viagem: as atividades especiais</h2>
+
+  <p>
+    Além dos minigames, o Memorial tem duas atividades próprias que também dão
+    progresso:
+  </p>
+
+  <ul>
+    <li><strong>Corrida Global</strong> — uma aposta numa corrida: você dá o
+      seu palpite, e a missão sai do <strong>chefe do Circo</strong> na hora de
+      apostar. É uma forma de avançar <em>sem</em> depender da Caçada de
+      Recompensas, para quem prefere a corrida ou já fechou as caçadas do
+      dia.</li>
+    <li><strong>Viagem Perfeita</strong> — a «quest dos dados»: um tabuleiro em
+      que você anda jogando os dados, com prêmios pelo caminho.</li>
+  </ul>
+
+  <div class="aviso">
+    <p>
+      <strong>A corrida é do The Classic e não de todo servidor.</strong> No
+      Perfect World das Filipinas a aposta em corrida foi <em>desativada</em>;
+      aqui o banco de dados do The Classic tem a missão e a ficha de aposta
+      (<em>Símb. Apostas Corrida Celestial</em>, do chefe do Circo), então ela
+      existe neste servidor. Quanto a corrida e a viagem rendem, e o passo a
+      passo de cada uma, é o que falta ler no jogo.
+    </p>
+  </div>
+
+  <h2>A Pílula da Reminiscência: o atalho</h2>
+
+  <p>
+    A <strong>Pílula da Reminiscência</strong> dá <strong>1.000 de EXP</strong>
+    do Memorial quando consumida — o equivalente a um nível inteiro do passe de
+    uma vez. É o jeito de adiantar sem esperar as diárias, para quem quiser
+    chegar mais rápido às recompensas de níveis altos.
+  </p>
+
+  <h2>As duas trilhas: a grátis e a paga</h2>
+
+  <p>
+    Como todo passe de temporada, o Memorial tem <strong>duas trilhas de
+    recompensa lado a lado</strong>:
+  </p>
+
+  <ul>
+    <li><strong>A trilha gratuita</strong> (a de cima) — todo mundo recebe, só
+      por subir os níveis do passe.</li>
+    <li><strong>A trilha paga</strong> (a de baixo) — destravada pela
+      <strong>Memoire Key</strong>, uma chave que se pega uma única vez por
+      conta e que libera as recompensas do <strong>Memoire Pond</strong>
+      conforme o nível do seu personagem. Com ela ligada, cada nível passa a
+      dar <em>também</em> a recompensa da linha de baixo.</li>
+  </ul>
+
+  <p>
+    O mesmo nível, portanto, vale mais com a trilha paga aberta: você recebe os
+    dois lados em vez de só o de cima.
+  </p>
+
+  <h2>As recompensas</h2>
+
+  <p>
+    O passe entrega três coisas, em escala crescente conforme você sobe:
+  </p>
+
+  <ul>
+    <li><strong>As Relíquias Maravilha</strong> — Artefato, Arma e Armadura, as
+      mesmas três relíquias que abrem instâncias e que o
+      <a href="/#/1.8.7/filtro">filtro do Portal</a> conta nos personagens.</li>
+    <li><strong>Pergaminhos Celestiais</strong> — em três cores, cada uma com
+      prêmios diferentes ao abrir: <strong>Alma</strong> (roxo),
+      <strong>Espírito</strong> (amarelo) e <strong>Sabedoria</strong> (azul).
+      Eles são usados no <strong>Menu do Artefato Celestial</strong>, e quem os
+      resgata é o NPC <strong>Celestial Agent</strong>.</li>
+    <li><strong>Cosméticos da temporada</strong> — o <strong>Voo Memorial
+      Celestial</strong> e a <strong>Roupa Memorial Celestial</strong>, ambos
+      por tempo limitado.</li>
+  </ul>
+
+  <p>
+    E há um degrau extra no topo: <strong>a partir do nível 500</strong>, com o
+    Memoire Pond ativo, cada dois níveis passam a dar um <strong>Pergaminho de
+    Espírito Celestial</strong> a mais — uma recompensa contínua para quem leva
+    o passe até lá.
+  </p>
+
+  <h2>O que o banco de dados do The Classic já confirma</h2>
+
+  <p>
+    A missão que abre o evento no The Classic
+    (<em>Evento: Memorial Celestial</em>) entrega, de uma vez e garantido:
+  </p>
+
+  <div class="tabela-caixa">
+    <table class="dados">
+      <thead>
+        <tr><th>Recompensa</th><th>Quantidade</th></tr>
+      </thead>
+      <tbody>
+        <tr class="destaque"><td>Relíquia Maravilha: Artefato</td><td class="n">3</td></tr>
+        <tr class="destaque"><td>Relíquia Maravilha: Arma</td><td class="n">3</td></tr>
+        <tr class="destaque"><td>Relíquia Maravilha: Armadura</td><td class="n">3</td></tr>
+        <tr><td>Item do evento (#78749 — provavelmente a moeda do passe)</td><td class="n">200</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="nota-da-tabela">
+    São nove Relíquias Maravilha — três de cada tipo — só por entrar no evento.
+    O restante das recompensas vem dos níveis do passe.
+  </p>
+
+  <div class="aviso">
+    <p>
+      <strong>O que ainda falta confirmar no jogo</strong> — estes números são
+      específicos do The Classic e não existem em nenhuma fonte pública, então
+      vão ser lidos direto no cliente antes de publicar:
+    </p>
+    <ul class="por-confirmar">
+      <li>As coordenadas e as recompensas das diárias acima vêm do guia
+        <strong>BR da Trivia PW</strong> — os nomes de NPC são universais do
+        jogo, mas vale conferir as coordenadas no The Classic.</li>
+      <li>Quanto de EXP cada diária dá (as fontes variam entre ~200 e 500), o
+        limite de vezes por dia, e quanto a corrida e a viagem rendem.</li>
+      <li>Quanta EXP é preciso por nível do passe, e se o 500 é o teto ou só o
+        ponto a partir do qual vêm os pergaminhos extras.</li>
+      <li>A lista de recompensas por nível das duas trilhas, e o conteúdo exato
+        de cada pergaminho neste servidor.</li>
+    </ul>
+  </div>
+
+  <hr>
+
+  <p class="nota-da-tabela">
+    A estrutura do passe e o passo a passo das diárias foram levantados das
+    fontes oficiais do Perfect World, dos tutoriais da comunidade (Trivia PW e
+    ReeHatsune) e confirmados contra o banco de dados do The Classic. Os
+    números de EXP, os níveis e as recompensas por nível desta temporada estão
+    marcados acima e são preenchidos assim que lidos no jogo — este guia só sai
+    de «em construção» quando não restar nenhuma lacuna.
+  </p>
+
+</main>
+
+<div class="publicidade">
+  <span class="rotulo">PUBLICIDADE</span>
+  <a class="casa" href="mailto:duhspain@gmail.com">Quer anunciar neste espaço? <strong>Clique aqui</strong></a>
+</div>
+
+<footer>
+  <p>
+    Projeto de fã, sem vínculo com o The Classic Games.<br>
+    <a href="/privacidade/">Privacidade</a> &middot; <a href="/">Voltar ao Portal</a>
+  </p>
+</footer>
+
+</body>
+</html>

@@ -179,6 +179,28 @@ final guias = <Guia>[
     publicado: DateTime.utc(2026, 10, 5),
     noApp: true,
   ),
+  // **Entra *em construção* a 18/12/2026**, como o Mausoléu: a estrutura do
+  // passe está confirmada, mas os números desta temporada — EXP por missão,
+  // níveis, NPC e a tabela de recompensas — só o cliente do jogo mostra, e
+  // ficam marcados na página até o dono os ler.
+  //
+  // **Fica abaixo de *Multi contas* de propósito, e é decisão do dono por
+  // tomar.** A secção da home corta em seis e o sexto lugar é das Multi
+  // contas, o único guia *todas as versões* que tem de estar sempre à vista;
+  // pôr o Memorial entre os seis empurraria-o para fora. Vive aqui — na lista
+  // inteira, no menu e com o selo *novo* —, e subi-lo à vista curta é mover
+  // esta entrada para cima, ciente de que alguém cede o lugar.
+  Guia(
+    titulo: 'Memorial Celestial: o passe de temporada',
+    linha:
+        'O «passe de Natal»: como subir de nível com as missões diárias, as '
+        'duas trilhas, a Pílula da Reminiscência e as nove Relíquias Maravilha '
+        'que ele garante.',
+    endereco: '/guias/memorial-celestial',
+    publicado: DateTime.utc(2026, 12, 18),
+    versoes: const {'1.8.7'},
+    emConstrucao: true,
+  ),
   // **Cedeu a vista curta ao Mausoléu a 30/11/2026, por decisão do dono.**
   // Continua na lista inteira, na porta *ver todos* e no menu — só deixou de
   // estar entre os seis da home. Era das runas o quarto lugar; com um tecto

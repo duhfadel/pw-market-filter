@@ -50,6 +50,10 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  # Para o passo que apaga os artefatos de cada corrida no fim do deploy —
+  # ver "Limpar os artefatos desta corrida". Sem isto o `github.token` não
+  # pode chamar o DELETE da API de artefatos.
+  actions: write
 
 # Uma corrida de cada vez, e nunca um deploy escrito a meio.
 #
@@ -462,6 +466,35 @@ jobs:
       - id: deployment_retry
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
+
+      # **Apaga os artefatos desta corrida assim que o deploy termina.** Eles
+      # só servem dentro da execução: o `deploy-pages` já consumiu o
+      # `github-pages` (29 MB, o site inteiro) e os índices já foram baixados
+      # por este job. A retenção é 1 dia — o mínimo que o Actions aceita — mas
+      # com um deploy de meia em meia hora isso empilha ~1,4 GB/dia, e a cota
+      # de storage do Actions (só artefatos, ~500 MB no plano) estourou a
+      # 29/12/2026 ("100% of the Actions storage"). Apagar na hora mantém o
+      # storage perto de zero.
+      #
+      # Só em `success()`, de propósito: numa corrida que falha, os artefatos
+      # ficam o dia de retenção para se poder depurar — é a razão do
+      # `retention-days: 1` lá em cima, e ela continua a valer. Quase toda
+      # corrida passa, portanto o storage fica baixo na mesma.
+      #
+      # Corre **depois** do deploy, nunca antes: mexer nisto para cima quebra o
+      # `deploy-pages`, que lê o `github-pages` nos passos acima.
+      - name: Limpar os artefatos desta corrida
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for id in $(gh api \
+              "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              --jq '.artifacts[].id'); do
+            gh api --method DELETE \
+              "repos/${{ github.repository }}/actions/artifacts/$id" \
+              && echo "artefato $id apagado" || true
+          done
 
     environment:
       name: github-pages
